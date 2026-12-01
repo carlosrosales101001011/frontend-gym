@@ -14,6 +14,7 @@ import { initialStateAgendaNutricionista, type EventoAgendaProps } from "./store
 import { aFechaISO, aMinutos, ALTO_SLOT, esEventoBloqueado, HORA_FIN_AGENDA, HORA_INICIO_AGENDA, idEstadoInicial, rangoDeVista, saltarDomingo, sumarMinutos, type VistaCalendario } from "./helpers/agendaHelpers"
 import { CalendarioToolbar } from "./components/CalendarioToolbar"
 import { LeyendaEstados } from "./components/LeyendaEstados"
+import { MiniCalendario } from "./components/MiniCalendario"
 import { VistaMes } from "./components/VistaMes"
 import { VistaSemana } from "./components/VistaSemana"
 import { VistaDia } from "./components/VistaDia"
@@ -159,7 +160,15 @@ export const App = () => {
       {modalEvento.show && (
         <ModalCustomEvento show={modalEvento.show} onHide={onCerrarModal} evento={modalEvento.evento} />
       )}
-      <div className="card-mode-actual p-3 rounded h-100 d-flex flex-column" style={{ minHeight: 0 }}>
+      <div className="card-mode-actual p-3 rounded h-100 d-flex gap-3" style={{ minHeight: 0 }}>
+        {/* Minicalendario: click en un número lleva el calendario grande a esa fecha (en pantallas chicas se oculta) */}
+        <div className="d-none d-lg-block">
+          <MiniCalendario fecha={fecha} vista={vista} onSeleccionarDia={(dia) => setFecha(saltarDomingo(dia))} />
+          <div className="mt-4">
+            <LeyendaEstados vertical />
+          </div>
+        </div>
+        <div className="flex-grow-1 d-flex flex-column" style={{ minHeight: 0, minWidth: 0 }}>
         <CalendarioToolbar
           vista={vista}
           fecha={fecha}
@@ -167,7 +176,8 @@ export const App = () => {
           onAnterior={() => setFecha(MOVER_FECHA[vista](fecha, -1))}
           onSiguiente={() => setFecha(MOVER_FECHA[vista](fecha, 1))}
           onHoy={() => setFecha(saltarDomingo(new Date()))}
-          centro={<LeyendaEstados />}
+          // En pantallas grandes la leyenda va debajo del minicalendario
+          centro={<div className="d-lg-none"><LeyendaEstados /></div>}
           junto_titulo={vista === 'semana' && (
             <input
               type="time"
@@ -241,6 +251,7 @@ export const App = () => {
         {vista === 'dia' && (
           <VistaDia fecha={fecha} eventos={eventosVisibles} cargando={cargandoEventos} onSeleccionarEvento={onAbrirEvento} idResaltado={idResaltado} />
         )}
+        </div>
         </div>
       </div>
     </div>

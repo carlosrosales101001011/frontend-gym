@@ -52,6 +52,8 @@ export type DetalleProductoVentaProps = {
 export type DetallePagoVentaProps = {
   id_forma_pago: number;
   montoPagos: number;
+  /** yyyy-MM-dd; al guardar se le suma la hora actual */
+  fecha_pago: string;
 }
 
 export type VentaProps ={
@@ -325,7 +327,7 @@ export const ventaSlice = createSlice({
       state.venta.detalleventa_pagos = state.venta.detalleventa_pagos.filter((pago) => pago.id_forma_pago !== action.payload.id_forma_pago);
       state.venta.detalleventa_pagos.push(action.payload);
     },
-    onActualizarPagoVenta: (state, action: PayloadAction<{ index: number, name: keyof DetallePagoVentaProps, value: number }>) => {
+    onActualizarPagoVenta: (state, action: PayloadAction<{ index: number, name: 'id_forma_pago' | 'montoPagos', value: number }>) => {
       const { index, name, value } = action.payload;
       state.venta.detalleventa_pagos[index][name] = value;
     },

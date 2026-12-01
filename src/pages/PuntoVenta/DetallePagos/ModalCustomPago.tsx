@@ -4,15 +4,18 @@ import ModalCR from '@/components/Modal/ModalCR'
 import { InputCR } from '@/components/TextFields/InputCR'
 import { InputSelectCR } from '@/components/TextFields/InputSelectCR'
 import { ButtonCR } from '@/components/Button/ButtonCR'
+import { formatDate } from '@/helpers/FormatDate'
 import { useForm } from '@/hook/useForm'
 import { useTerminologiaPersona } from '@/hook/usePropiedadesStore'
 import { useVentasStore } from '@/pages/PuntoVenta/hook/useVentasStore'
 import type { DetallePagoVentaProps } from '@/pages/PuntoVenta/store/ventaSlice'
 
-const initialStatePago: DetallePagoVentaProps = {
+/** Cada vez que se abre el modal: fecha de pago = hoy */
+const pagoNuevo = (): DetallePagoVentaProps => ({
   id_forma_pago: 0,
   montoPagos: 0,
-}
+  fecha_pago: formatDate(new Date(), 'yyyy-mm-dd', 'yyyy-mm-dd'),
+})
 
 type ModalCustomPagoProps = {
   show: boolean
@@ -22,12 +25,12 @@ type ModalCustomPagoProps = {
 export const ModalCustomPago = ({ show, onHide }: ModalCustomPagoProps) => {
   const { cargar: cargarFormaPago, data: dataFormaPago } = useTerminologiaPersona('formaPagoVenta')
   const { onAgregarPago } = useVentasStore()
-  const { register, formState: { errors }, handleSubmit, reset } = useForm<DetallePagoVentaProps>({ mode: 'onChange', defaultValues: initialStatePago })
+  const { register, formState: { errors }, handleSubmit, reset } = useForm<DetallePagoVentaProps>({ mode: 'onChange', defaultValues: pagoNuevo() })
 
   useEffect(() => {
     if (show) {
       cargarFormaPago()
-      reset(initialStatePago)
+      reset(pagoNuevo())
     }
   }, [show])
 
@@ -53,6 +56,11 @@ export const ModalCustomPago = ({ show, onHide }: ModalCustomPagoProps) => {
               <InputCR {...register("montoPagos", {
                 required: "Este campo es obligatorio"
               })} label="Monto" name="monto" messageErrors={errors.montoPagos?.message} />
+            </Col>
+            <Col lg={12}>
+              <InputCR type="date" {...register("fecha_pago", {
+                required: "Este campo es obligatorio"
+              })} label="Fecha de pago" name="fecha_pago" messageErrors={errors.fecha_pago?.message} />
             </Col>
             <Col lg={6}>
               <ButtonCR label="Agregar" type="submit" />

@@ -4,6 +4,7 @@ import { BsPlusLg, BsTrash } from "react-icons/bs"
 import { useTerminologiaPersona } from "@/hook/usePropiedadesStore"
 import { useVentasStore } from "../hook/useVentasStore"
 import { ButtonCR } from "@/components/Button/ButtonCR"
+import { formatDate } from "@/helpers/FormatDate"
 import { ModalCustomPago } from "./ModalCustomPago"
 import type { DetallePagoVentaProps } from "../store/ventaSlice"
 
@@ -50,7 +51,10 @@ export const ItemPago = ({ pago, labelFormaPago, onEliminar }: ItemPagoProps) =>
       <Card.Body className="d-flex align-items-center gap-3">
         <div className="flex-grow-1 overflow-hidden" style={{ minWidth: 0 }}>
           <div className="fw-bolder text-truncate" title={labelFormaPago}>{labelFormaPago}</div>
-          <div className="small">{formatoMoneda.format(pago.montoPagos)}</div>
+          <div className="small">
+            {formatoMoneda.format(pago.montoPagos)}
+            {pago.fecha_pago && ` · ${formatDate(pago.fecha_pago, 'yyyy-mm-dd', 'dd/mm/yyyy')}`}
+          </div>
         </div>
         <BsTrash
           role="button"

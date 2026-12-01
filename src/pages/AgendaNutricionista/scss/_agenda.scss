@@ -163,6 +163,44 @@ $agenda-resaltado: #ffd43b;
   }
 }
 
+// ── Minicalendario (a la izquierda del calendario grande) ─────
+.agenda__mini {
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.agenda__mini-grilla {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr); // lunes a sábado
+  row-gap: 2px;
+  justify-items: center;
+}
+
+.agenda__mini-cabecera {
+  font-size: 11px;
+  font-weight: bold;
+  opacity: 0.6;
+}
+
+.agenda__mini-dia {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+
+  &--fuera {
+    opacity: 0.4;
+  }
+
+  // Semana o día que se ve en el calendario grande
+  &--rango:not(.agenda__numero-dia--hoy) {
+    background-color: $agenda-bg-hoy;
+  }
+
+  &--seleccionado {
+    box-shadow: inset 0 0 0 2px $primary;
+  }
+}
+
 .agenda__ver-mas {
   padding: 0 4px;
   border: none;

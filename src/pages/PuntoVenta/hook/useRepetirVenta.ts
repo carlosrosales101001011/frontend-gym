@@ -128,7 +128,7 @@ export const useRepetirVenta = () => {
           precio_unitario: Number(p.precio_unitario_producto),
           montoTotal: Number(p.montoTotal),
         })),
-        detalleventa_pagos: pagos.map((p) => ({ id_forma_pago: p.id_forma_pago, montoPagos: Number(p.monto) })),
+        detalleventa_pagos: pagos.map((p) => ({ id_forma_pago: p.id_forma_pago, montoPagos: Number(p.monto), fecha_pago: format(new Date(), 'yyyy-MM-dd') })),
       }
 
       const asesor = venta.id_empl ? {

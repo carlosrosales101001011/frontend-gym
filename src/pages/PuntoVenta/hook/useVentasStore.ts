@@ -134,7 +134,7 @@ export const useVentasStore = () => {
       const onAgregarPago = (pago: DetallePagoVentaProps) => {
         dispatch(onAgregarPagoVenta(pago))
       }
-      const onActualizarPago = (index: number, name: keyof DetallePagoVentaProps, value: number) => {
+      const onActualizarPago = (index: number, name: 'id_forma_pago' | 'montoPagos', value: number) => {
         dispatch(onActualizarPagoVenta({ index, name, value }))
       }
       const onEliminarPago = (index: number) => {
@@ -215,7 +215,10 @@ export const useVentasStore = () => {
                 ...productoData,
                 monto: productoData.montoPagos,
                 id_venta,
-                fecha_pago: fechaVenta,
+                // Fecha elegida en el pago + hora actual (sin fecha, la de la venta)
+                fecha_pago: productoData.fecha_pago
+                  ? set(parseISO(productoData.fecha_pago), { hours: ahora.getHours(), minutes: ahora.getMinutes(), seconds: ahora.getSeconds() }).toISOString()
+                  : fechaVenta.toISOString(),
                 observacion: ''
               }))]
             )
