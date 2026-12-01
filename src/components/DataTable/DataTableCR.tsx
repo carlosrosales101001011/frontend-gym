@@ -387,7 +387,7 @@ const DataTableCR = <T,>({
                       <Button
                         size="sm"
                         variant="link"
-                        className="p-0 text-decoration-none"
+                        className="p-0 text-decoration-none text-primary"
                         onClick={() => {
                           setFrozenIds(new Set());
                           setIsCustomized(true);
@@ -442,7 +442,7 @@ const DataTableCR = <T,>({
               size="sm"
               variant="link"
               onClick={resetCustomization}
-              className="text-decoration-none"
+              className="text-decoration-none text-primary"
               style={{ fontSize: "12px", padding: "2px 4px" }}
               title="Restablecer anchos, columnas congeladas/ocultas y orden guardados"
             >

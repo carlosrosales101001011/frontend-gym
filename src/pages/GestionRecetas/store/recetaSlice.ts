@@ -30,16 +30,18 @@ export type RecetaProps = {
   slug: string,
   porciones: number,
   dificultad: DificultadReceta | '',
+  /** Foto: uid_location en blob_storage (contenedor recetas); null = sin foto */
+  uid_image?: string | null,
   /** Viene en el listado y en el detalle */
   nutricion?: { total: NutricionProps, por_porcion: NutricionProps },
   /** Viene en el listado y en el detalle */
   ingredientes?: RecetaIngredienteProps[],
   /** Solo en las recetas de ejemplo: el backend todavía no guarda fotos */
   imagen?: string,
-  /** Pasos separados por salto de línea. Solo en las recetas de ejemplo: el backend todavía no la guarda */
-  preparacion?: string,
-  /** Solo en las recetas de ejemplo: el backend todavía no lo guarda */
-  minutos_preparacion?: number,
+  /** Pasos separados por salto de línea; null = sin registrar */
+  preparacion?: string | null,
+  /** Tiempo de preparación en minutos; null = sin registrar */
+  minutos_preparacion?: number | null,
   /** Solo vienen en el detalle (/recetas/id/:id) */
   alergenos?: { id_alergeno: number, label_alergeno?: string | null }[],
 };

@@ -3,10 +3,10 @@ import { useSelector } from 'react-redux'
 import { CardSeccionCR } from '@/components/CardSeccion/CardSeccionCR'
 import { useTerminologiaPersona } from '@/hook/usePropiedadesStore'
 import type { RootState } from '@/stores/Store'
-import { calcularImc, calcularPgc, clasificarEnEscala, ESCALA_IMC, ESCALA_PGC, type EscalaMedida } from './medidasAntropometricas'
+import { calcularImc, calcularPgc, clasificarEnEscala, COLORES_RANGO, ESCALA_IMC, escalaPgcDeSexo, posicionEnEscala, type EscalaMedida } from './medidasAntropometricas'
 import { usePerfilNutricional } from '../../hook/usePerfilNutricional'
 
-const ALTO_BARRA = 14
+const ALTO_BARRA = 30
 
 type BarraRangosProps = {
   /** Ej. "IMC (índice de masa corporal)" */
@@ -22,17 +22,25 @@ type BarraRangosProps = {
 /** Barra de lo más bajo a lo más alto, dividida en sus rangos, con una marca donde cae el valor */
 const BarraRangos = ({ titulo, valor, unidad = '', escala, sinValor }: BarraRangosProps) => {
   const { desde, rangos } = escala
-  const hasta = rangos[rangos.length - 1].hasta
   const rango = clasificarEnEscala(valor, escala)
-  /** Posición en % de la barra (si se sale, queda en el borde) */
-  const posicion = (n: number) => Math.min(100, Math.max(0, ((n - desde) / (hasta - desde)) * 100))
+  /** Posición en % de la barra */
+  const posicion = (n: number) => posicionEnEscala(n, escala)
 
   return (
     <div className="mb-4">
-      <div className="d-flex justify-content-between align-items-baseline mb-3">
+      <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
         <span className="fw-bold">{titulo}</span>
         {rango
-          ? <span className={`fw-bold text-${rango.color}`}>{valor}{unidad} {rango.texto}</span>
+          ? (
+            // Resultado: valor y clasificación, cada uno en su recuadro con el color de su tramo
+            <span className="d-flex gap-1">
+              {/* {[`${valor}${unidad}`, rango.texto].map((texto) => (
+              ))} */}
+                <span key={`${valor}${unidad}`} className="rounded px-2 py-1 fw-bold" style={{ backgroundColor: COLORES_RANGO[rango.color].fondo, color: COLORES_RANGO[rango.color].texto }}>
+                  {`${valor}${unidad}`} {rango.texto}
+                </span>
+            </span>
+          )
           : <span className="small opacity-50">{sinValor}</span>}
       </div>
       <div className="position-relative">
@@ -50,31 +58,25 @@ const BarraRangos = ({ titulo, valor, unidad = '', escala, sinValor }: BarraRang
             }}
           />
         )}
+        {/* Cada tramo en pastel con su nombre dentro, en negrita y en el mismo color más oscuro */}
         <div className="d-flex rounded overflow-hidden" style={{ height: ALTO_BARRA }}>
           {rangos.map((r, i) => {
             const inicio = i === 0 ? desde : rangos[i - 1].hasta
+            const { fondo, texto } = COLORES_RANGO[r.color]
             return (
               <div
                 key={r.texto}
-                className={`bg-${r.color} ${r === rango ? '' : 'opacity-25'}`}
-                style={{ width: `${posicion(r.hasta) - posicion(inicio)}%` }}
+                className="d-flex align-items-center justify-content-center small fw-bold lh-1 text-center px-1"
+                style={{ width: `${posicion(r.hasta) - posicion(inicio)}%`, backgroundColor: fondo, color: texto }}
                 title={`${r.texto}: ${inicio} a ${r.hasta}${unidad}`}
-              />
-            )
-          })}
-        </div>
-        {/* Nombre de cada tramo debajo y los límites entre tramos */}
-        <div className="d-flex small mt-1">
-          {rangos.map((r, i) => {
-            const inicio = i === 0 ? desde : rangos[i - 1].hasta
-            return (
-              <div key={r.texto} className="text-center lh-sm" style={{ width: `${posicion(r.hasta) - posicion(inicio)}%` }}>
+              >
                 {r.texto}
               </div>
             )
           })}
         </div>
-        <div className="position-relative small opacity-50" style={{ height: 18 }}>
+        {/* Límites entre tramos */}
+        <div className="position-relative small opacity-50 mt-1" style={{ height: 18 }}>
           {rangos.slice(0, -1).map((r) => (
             <span key={r.hasta} className="position-absolute" style={{ left: `${posicion(r.hasta)}%`, transform: 'translateX(-50%)' }}>{r.hasta}</span>
           ))}
@@ -95,8 +97,7 @@ export const CardAnalisisObesidad = () => {
   }, [cargarGeneros])
 
   // El rango normal del PGC depende del sexo (Masculino / Femenino en terminología)
-  const sexo = generos.find((g) => g.value === Number(paciente.id_genero))?.label.toLowerCase()
-  const escalaPgc = sexo?.startsWith('fem') ? ESCALA_PGC.femenino : sexo?.startsWith('mas') ? ESCALA_PGC.masculino : null
+  const escalaPgc = escalaPgcDeSexo(generos.find((g) => g.value === Number(paciente.id_genero))?.label)
   const pgc = calcularPgc(valor('masa_grasa_corporal'), valor('peso'))
 
   return (

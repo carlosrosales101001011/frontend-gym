@@ -91,7 +91,7 @@ const TERMINOLOGIAS = {
   motivoCompromisoPago: ['compromiso', 'pago', 'motivo'], //compromisos_pago_cliente.id_motivo
   estadoCompromisoPago: ['compromiso', 'pago', 'estado'], //compromisos_pago_cliente.id_estado
   unidadIngrediente: ['nutricion', 'ingrediente', 'unidad'], //Gramo, Taza... (ingrediente_unidad.id_unidad)
-  alergenoIngrediente: ['nutricion', 'ingrediente', 'alergeno'], //Gluten, Lácteos... (ingrediente_alergeno.id_alergeno)
+  alergenoIngrediente: ['nutricion', 'alergenos', 'alimentos'], //Gluten, Lácteos... (ingrediente_alergeno.id_alergeno); se registran en Gestión de alérgenos
   // Pestaña Antecedentes del perfil del paciente (insertadas con un .sql que ya se borró)
   antecedentesPersonales: ['perfil-paciente', 'tipos-antecedentes', 'antecedentes_personales'],
   antecedentesFamiliares: ['perfil-paciente', 'tipos-antecedentes', 'antecedentes_familiares'],

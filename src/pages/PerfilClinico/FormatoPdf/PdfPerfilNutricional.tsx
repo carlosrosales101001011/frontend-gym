@@ -6,7 +6,18 @@ import { formatDate } from '@/helpers/FormatDate'
 import { localDateStringToDate } from '@/helpers/getDate'
 import type { ColaboradorProps } from '@/pages/PerfilColaborador/store/perfilColaboradorSlice'
 import type { PerfilNutricional } from '../hook/usePerfilNutricionalStore'
-import { calcularCinturaCadera, calcularImc, calcularPgc, clasificarImc } from '../Tabs/TabEvaluacionCorporal/medidasAntropometricas'
+import {
+  calcularCinturaCadera,
+  calcularImc,
+  calcularPgc,
+  clasificarEnEscala,
+  clasificarImc,
+  COLORES_RANGO,
+  ESCALA_IMC,
+  escalaPgcDeSexo,
+  posicionEnEscala,
+  type EscalaMedida,
+} from '../Tabs/TabEvaluacionCorporal/medidasAntropometricas'
 
 /** Textos de lo marcado en cada lista (terminología) */
 export type MarcadosPdf = Record<'objetivos' | 'personales' | 'familiares' | 'lesiones' | 'alergias', string>
@@ -69,6 +80,58 @@ const textoCirugias = ({ cirugia, cirugia_fecha }: PerfilNutricional) => {
   const fechas = (cirugia_fecha ?? '').split(',').map((f) => f.trim())
   const lista = cirugia.split(',').map((c, i) => [c.trim(), fechas[i] && `(${fechas[i]})`].filter(Boolean).join(' ')).filter(Boolean)
   return lista.length ? lista.join(', ') : 'Sí'
+}
+
+const ALTO_BARRA = 16
+
+/** Barra de rangos del análisis de obesidad (igual que en la pantalla): resultado arriba, tramos en pastel y una marca en el valor */
+const BarraPdf = ({ titulo, valor, unidad = '', escala, sinValor }: { titulo: string, valor: string, unidad?: string, escala: EscalaMedida | null, sinValor: string }) => {
+  const rango = escala && clasificarEnEscala(valor, escala)
+  return (
+    <View style={{ width: '50%', paddingHorizontal: 6, paddingVertical: 3 }} wrap={false}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+        <Text style={s.negrita}>{titulo}</Text>
+        {rango ? (
+          <View style={{ flexDirection: 'row' }}>
+            {[`${valor}${unidad}`, rango.texto].map((texto) => (
+              <Text key={texto} style={[s.negrita, { backgroundColor: COLORES_RANGO[rango.color].fondo, color: COLORES_RANGO[rango.color].texto, paddingHorizontal: 4, paddingVertical: 2, borderRadius: 2, marginLeft: 3 }]}>
+                {texto}
+              </Text>
+            ))}
+          </View>
+        ) : (
+          <Text style={s.etiqueta}>{valor && !escala ? `${valor}${unidad} (sin sexo registrado)` : sinValor}</Text>
+        )}
+      </View>
+      {escala && (
+        <View>
+          <View style={{ flexDirection: 'row', height: ALTO_BARRA, borderRadius: 2, overflow: 'hidden' }}>
+            {escala.rangos.map((r, i) => {
+              const inicio = i === 0 ? escala.desde : escala.rangos[i - 1].hasta
+              const { fondo, texto } = COLORES_RANGO[r.color]
+              return (
+                <View key={r.texto} style={{ width: `${posicionEnEscala(r.hasta, escala) - posicionEnEscala(inicio, escala)}%`, backgroundColor: fondo, justifyContent: 'center' }}>
+                  <Text style={[s.negrita, { color: texto, fontSize: 7, textAlign: 'center' }]}>{r.texto}</Text>
+                </View>
+              )
+            })}
+          </View>
+          {/* Marca: línea oscura donde cae el valor */}
+          {rango && (
+            <View style={{ position: 'absolute', top: -3, left: `${posicionEnEscala(Number(valor), escala)}%`, width: 2, height: ALTO_BARRA + 6, marginLeft: -1, backgroundColor: '#212529' }} />
+          )}
+          {/* Límites entre tramos */}
+          <View style={{ height: 10, marginTop: 2 }}>
+            {escala.rangos.slice(0, -1).map((r) => (
+              <Text key={r.hasta} style={{ position: 'absolute', left: `${posicionEnEscala(r.hasta, escala)}%`, width: 30, marginLeft: -15, textAlign: 'center', fontSize: 7, color: '#6c757d' }}>
+                {r.hasta}
+              </Text>
+            ))}
+          </View>
+        </View>
+      )}
+    </View>
+  )
 }
 
 const COLUMNAS_REPORTE = ['Fecha', 'Peso (kg)', 'Agua corporal (L)', 'MME (kg)', 'Masa grasa (kg)', 'IMC', 'PGC (%)', 'Grasa visceral']
@@ -188,6 +251,11 @@ export const PdfPerfilNutricional = ({ paciente, sexo, registro: r, registros, m
           <Dato label="Brazo izquierdo (cm)" valor={r.medida_brazoIzquierdo} />
           <Dato label="Muslo derecho (cm)" valor={r.medida_musloDerecho} />
           <Dato label="Muslo izquierdo (cm)" valor={r.medida_musloIzquierdo} />
+        </Seccion>
+
+        <Seccion titulo="Análisis de obesidad">
+          <BarraPdf titulo="IMC (índice de masa corporal)" valor={imc} escala={ESCALA_IMC} sinValor="Falta peso o talla" />
+          <BarraPdf titulo="PGC (porcentaje de grasa corporal)" valor={calcularPgc(r.masa_grasa_corporal, r.peso)} unidad="%" escala={escalaPgcDeSexo(sexo)} sinValor="Falta masa grasa corporal o peso" />
         </Seccion>
 
         <Seccion titulo="Observación de la evaluación corporal" junta={false}>

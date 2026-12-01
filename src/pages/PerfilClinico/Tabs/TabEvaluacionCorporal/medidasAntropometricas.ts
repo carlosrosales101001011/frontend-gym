@@ -32,8 +32,17 @@ export const calcularPgc = (masaGrasa: Medida, peso: Medida) => {
   return grasa !== null && kg ? ((grasa / kg) * 100).toFixed(1) : ''
 }
 
-/** Tramo de una barra de rangos: hasta qué valor llega, su nombre y su color de Bootstrap */
-export type RangoMedida = { hasta: number, texto: string, color: 'warning' | 'success' | 'danger' }
+/** Colores de los tramos de las barras: fondo pastel y texto del mismo color 50% más oscuro */
+export const COLORES_RANGO = {
+  azul: { fondo: '#a7c7e7', texto: '#536373' },
+  verde: { fondo: '#b4e4b4', texto: '#5a725a' },
+  mostaza: { fondo: '#f2d479', texto: '#796a3c' },
+  rojo: { fondo: '#f4a6a6', texto: '#7a5353' },
+} as const
+export type ColorRango = keyof typeof COLORES_RANGO
+
+/** Tramo de una barra de rangos: hasta qué valor llega, su nombre y su color */
+export type RangoMedida = { hasta: number, texto: string, color: ColorRango }
 /** Escala de una barra: desde dónde empieza y sus tramos de menor a mayor (el último llega hasta el final) */
 export type EscalaMedida = { desde: number, rangos: RangoMedida[] }
 
@@ -41,10 +50,10 @@ export type EscalaMedida = { desde: number, rangos: RangoMedida[] }
 export const ESCALA_IMC: EscalaMedida = {
   desde: 15,
   rangos: [
-    { hasta: 18.5, texto: 'Bajo peso', color: 'warning' },
-    { hasta: 25, texto: 'Normal', color: 'success' },
-    { hasta: 30, texto: 'Sobrepeso', color: 'warning' },
-    { hasta: 40, texto: 'Obesidad', color: 'danger' },
+    { hasta: 18.5, texto: 'Bajo peso', color: 'azul' },
+    { hasta: 25, texto: 'Normal', color: 'verde' },
+    { hasta: 30, texto: 'Sobrepeso', color: 'mostaza' },
+    { hasta: 40, texto: 'Obesidad', color: 'rojo' },
   ],
 }
 
@@ -53,19 +62,33 @@ export const ESCALA_PGC: Record<'masculino' | 'femenino', EscalaMedida> = {
   masculino: {
     desde: 0,
     rangos: [
-      { hasta: 10, texto: 'Bajo', color: 'warning' },
-      { hasta: 20, texto: 'Normal', color: 'success' },
-      { hasta: 40, texto: 'Alto', color: 'danger' },
+      { hasta: 10, texto: 'Bajo', color: 'azul' },
+      { hasta: 20, texto: 'Normal', color: 'verde' },
+      { hasta: 40, texto: 'Alto', color: 'rojo' },
     ],
   },
   femenino: {
     desde: 5,
     rangos: [
-      { hasta: 18, texto: 'Bajo', color: 'warning' },
-      { hasta: 28, texto: 'Normal', color: 'success' },
-      { hasta: 50, texto: 'Alto', color: 'danger' },
+      { hasta: 18, texto: 'Bajo', color: 'azul' },
+      { hasta: 28, texto: 'Normal', color: 'verde' },
+      { hasta: 50, texto: 'Alto', color: 'rojo' },
     ],
   },
+}
+
+/** Escala del PGC según el sexo de la terminología ("Masculino" / "Femenino"); null si no está registrado */
+export const escalaPgcDeSexo = (sexo?: string | null) => {
+  const texto = sexo?.trim().toLowerCase()
+  if (texto?.startsWith('fem')) return ESCALA_PGC.femenino
+  if (texto?.startsWith('mas')) return ESCALA_PGC.masculino
+  return null
+}
+
+/** Posición (0 a 100 %) de un número en la escala; si se sale, queda en el borde */
+export const posicionEnEscala = (numero: number, { desde, rangos }: EscalaMedida) => {
+  const hasta = rangos[rangos.length - 1].hasta
+  return Math.min(100, Math.max(0, ((numero - desde) / (hasta - desde)) * 100))
 }
 
 /** Tramo de la escala donde cae el valor (el primero o el último si se sale); null si no hay valor */

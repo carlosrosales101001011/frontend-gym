@@ -52,9 +52,12 @@ export const obtenerEstado = (estados: EstadoEvento[], id_estado: number): Estad
 export const esEventoBloqueado = (estados: EstadoEvento[], evento: EventoAgendaProps, esSuperUsuario = false) =>
   !esSuperUsuario && Boolean(obtenerEstado(estados, evento.id_estado).bloqueado)
 
-/** Estados que se pueden asignar en el formulario (los bloqueados, solo un super usuario) */
+const esConfirmado = (estado: EstadoEvento) => normalizeText(estado.label) === 'confirmado'
+
+/** Estados que se pueden asignar en el formulario (los bloqueados, solo un super usuario); Confirmado va primero */
 export const estadosSeleccionables = (estados: EstadoEvento[], esSuperUsuario = false) =>
-  esSuperUsuario ? estados : estados.filter((estado) => !estado.bloqueado)
+  [...(esSuperUsuario ? estados : estados.filter((estado) => !estado.bloqueado))]
+    .sort((a, b) => Number(esConfirmado(b)) - Number(esConfirmado(a)))
 
 /** Estado con el que nace una cita: Reprogramada (o el primero que se pueda elegir) */
 export const idEstadoInicial = (estados: EstadoEvento[]) =>

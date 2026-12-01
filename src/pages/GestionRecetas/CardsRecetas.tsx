@@ -14,12 +14,19 @@ import { FAKE_IMAGEN, FAKE_RECETAS } from '@/pages/GestionRecetas/fakeRecetas'
 import { BadgesReceta, ModalDetalleReceta } from '@/pages/GestionRecetas/ModalDetalleReceta'
 import type { RecetaProps } from '@/pages/GestionRecetas/store/recetaSlice'
 import { useRecetaStore } from '@/pages/GestionRecetas/useRecetaStore'
+import { useImagenReceta } from '@/pages/GestionRecetas/useImagenReceta'
 
 const ALTO_IMAGEN = 160
 /** Palabras de la preparación (sin la numeración de los pasos) que se ven en la card; el resto va en el modal */
 const PALABRAS_PREPARACION = 10
 
 const resumen = (texto = '') => texto.replace(/^\d+\.\s*/gm, '').split(/\s+/).filter(Boolean).slice(0, PALABRAS_PREPARACION).join(' ')
+
+/** Foto de la card: la de ejemplo, la guardada en Azure o la de relleno */
+const ImagenReceta = ({ receta: { imagen, uid_image, titulo } }: { receta: RecetaProps }) => {
+  const url = useImagenReceta(imagen ? null : uid_image)
+  return <img src={imagen ?? url ?? FAKE_IMAGEN} alt={titulo} loading="lazy" className="w-100 object-fit-cover flex-shrink-0" style={{ height: ALTO_IMAGEN }} />
+}
 
 type CardsRecetasProps = {
   onOpenModalCustom: (id: number) => void
@@ -56,12 +63,12 @@ export const CardsRecetas = ({ onOpenModalCustom, otrosBotones, cargado }: Cards
         {cargado && !cargando && lista.length === 0 && <p className="text-center text-muted mt-4">No se encontraron recetas.</p>}
         <Row className="g-3 mx-0">
           {lista.map((receta) => {
-            const { id, titulo, porciones, ingredientes = [], nutricion, imagen = FAKE_IMAGEN, preparacion } = receta
+            const { id, titulo, porciones, ingredientes = [], nutricion, preparacion } = receta
             const porPorcion = nutricion?.por_porcion
             return (
               <Col key={id} xs={12} md={6} xl={3}>
                 <Card1 className="h-100">
-                  <img src={imagen} alt={titulo} loading="lazy" className="w-100 object-fit-cover flex-shrink-0" style={{ height: ALTO_IMAGEN }} />
+                  <ImagenReceta receta={receta} />
                   <Card1.Header>
                       {titulo}
                   </Card1.Header>
@@ -85,7 +92,7 @@ export const CardsRecetas = ({ onOpenModalCustom, otrosBotones, cargado }: Cards
                     </ul>
                     <div className="fw-bold mt-3 mb-1">Preparación</div>
                     <p className="mb-0">
-                      {resumen(preparacion)}{' '}
+                      {preparacion ? resumen(preparacion) : <span className="text-muted">Sin preparación registrada.</span>}{' '}
                       <ButtonCR label="ver más..." variant="link" className="align-baseline" style={{ padding: 0 }} onClick={() => setDetalle(receta)} />
                     </p>
                   </Card1.Body>

@@ -75,6 +75,7 @@ export const AppRoutes = () => {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path=":url_modulo/*" element={<ProtectedRoutes/>}>
             {/* INVENTARIO */}
+            <Route path="ingredientes" element={<GestionIngredientes/>}/>
             <Route path="tipos-notificaciones" element={<GestionTiposNotificaciones/>}/>
             <Route path="alergenos-alimentarios" element={<GestionAlergenos/>}/>
             <Route path="punto-venta" element={<PuntoVenta/>}/>

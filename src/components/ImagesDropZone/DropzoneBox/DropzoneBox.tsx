@@ -10,7 +10,8 @@ type DropzoneBoxProps = {
   onCargar: (archivo: File) => void
   /** Quitar la imagen; si no se pasa, no se muestra el botón de quitar */
   onQuitar?: () => void
-  ancho?: number
+  /** Ancho en px, o un texto CSS (ej. '100%' para ocupar su contenedor) */
+  ancho?: number | string
   alto?: number
   /** Texto del cuadro vacío */
   texto?: string

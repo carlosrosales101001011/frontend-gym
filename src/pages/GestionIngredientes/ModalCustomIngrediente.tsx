@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { Col, Form, Row } from "react-bootstrap";
+import { Col, Row } from "react-bootstrap";
 import ModalCR from "@/components/Modal/ModalCR";
 import { InputCR } from "@/components/TextFields/InputCR";
 import { InputSelectCR } from "@/components/TextFields/InputSelectCR";
 import { InputMontoCR } from "@/components/TextFields/InputMontoCR";
 import { ButtonCR } from "@/components/Button/ButtonCR";
 import IconCR from "@/components/Icons/IconCR";
+import { BadgeCR } from "@/components/Badge/BadgeCR";
+import { Card1 } from "@/components/Cards/Card1/Card1";
+import { InputBordeAbajoCR } from "@/components/Inputs/InputBordeAbajoCR";
 import { useTerminologiaPersona } from "@/hook/usePropiedadesStore";
 import { initialStateIngrediente, type IngredienteProps, type UnidadIngredienteProps } from "@/pages/GestionIngredientes/store/ingredienteSlice";
 import { useIngredienteStore } from "@/pages/GestionIngredientes/useIngredienteStore";
@@ -51,12 +54,17 @@ export const ModalCustomIngrediente = ({id, onHide, show}: {id: number, onHide: 
     const opcionesUnidad = (index: number) =>
         dataUnidades.filter((op) => !form.unidades.some((u, i) => i !== index && u.id_unidad === op.value))
 
-    // ─── Alérgenos ───
-    const tieneAlergeno = (id_alergeno: number) => form.alergenos.some((a) => a.id_alergeno === id_alergeno)
-    const marcarAlergeno = (id_alergeno: number, marcado: boolean) =>
-        cambiar('alergenos', marcado
-          ? [...form.alergenos, { id_alergeno }]
-          : form.alergenos.filter((a) => a.id_alergeno !== id_alergeno))
+    // ─── Alérgenos que puede contener ───
+    /** Los que todavía no se agregaron */
+    const opcionesAlergeno = dataAlergenos.filter((op) => !form.alergenos.some((a) => a.id_alergeno === op.value))
+    const agregarAlergeno = (id_alergeno: number) => {
+        const alergeno = dataAlergenos.find((op) => op.value === id_alergeno)
+        if (alergeno) cambiar('alergenos', [...form.alergenos, { id_alergeno, label_alergeno: alergeno.label }])
+    }
+    const quitarAlergeno = (id_alergeno: number) => cambiar('alergenos', form.alergenos.filter((a) => a.id_alergeno !== id_alergeno))
+    /** Nombre del alérgeno: el guardado en el ingrediente o el de la terminología */
+    const nombreAlergeno = ({ id_alergeno, label_alergeno }: IngredienteProps['alergenos'][number]) =>
+        label_alergeno ?? dataAlergenos.find((op) => op.value === id_alergeno)?.label ?? String(id_alergeno)
 
     const validar = () => {
         const nuevos: typeof errores = {}
@@ -87,16 +95,25 @@ export const ModalCustomIngrediente = ({id, onHide, show}: {id: number, onHide: 
                     onChange={(e) => cambiar('nombre', e.target.value)} messageErrors={errores.nombre} />
                 </Col>
 
-                <Col lg={12}><h6 className="mx-2 mt-2 mb-0">Nutrición por cada 100 g</h6></Col>
+                <Col lg={12}><h5 className="mx-2 mt-2 mb-0 fw-bold">Por cada 100 g</h5></Col>
                 {CAMPOS_NUTRICION.map(({ campo, label }) => (
-                  <Col lg={3} key={campo}>
-                    <InputMontoCR label={label} value={Number(form[campo]) || 0} onChange={(valor) => cambiar(campo, valor)} />
+                  <Col xs={6} lg={3} key={campo}>
+                    {/* Card con el nombre arriba y el valor en un input con línea abajo */}
+                    <Card1 className="h-100">
+                      <Card1.Body className="py-2">
+                        <span className="fw-bold">
+                          {label}
+                        </span>
+                        <InputBordeAbajoCR className="text-center" type="number" min={0} step={0.01} sizeNumber={18} placeholder="0" aria-label={label}
+                          value={String(form[campo] ?? '')} onChange={(e) => cambiar(campo, e.target.value)} />
+                      </Card1.Body>
+                    </Card1>
                   </Col>
                 ))}
 
                 <Col lg={12}>
                   <div className="d-flex align-items-center justify-content-between mx-2 mt-2">
-                    <h6 className="m-0">Unidades (cuántos gramos pesa 1 unidad)</h6>
+                    <h5 className="m-0 fw-bold">Unidades (cuántos gramos pesa 1 unidad)</h5>
                     <ButtonCR label='Agregar unidad' variant='link' onClick={agregarUnidad} icon={<IconCR name='plus' size={14}/>} />
                   </div>
                   {errores.unidades && <span className="text-danger fw-bold px-2" style={{ fontSize: '11px' }}>{errores.unidades}</span>}
@@ -121,13 +138,18 @@ export const ModalCustomIngrediente = ({id, onHide, show}: {id: number, onHide: 
                   </Col>
                 ))}
 
-                <Col lg={12}><h6 className="mx-2 mt-2 mb-0">Alérgenos</h6></Col>
+                <Col lg={12}><h5 className="mx-2 mt-2 mb-0 fw-bold">Alérgenos</h5></Col>
                 <Col lg={12}>
-                  <div className="d-flex flex-wrap gap-3 mx-2">
-                    {dataAlergenos.map((alergeno) => (
-                      <Form.Check key={alergeno.value} type="checkbox" id={`alergeno-${alergeno.value}`} label={alergeno.label}
-                        checked={tieneAlergeno(alergeno.value)}
-                        onChange={(e) => marcarAlergeno(alergeno.value, e.target.checked)} />
+                  {/* Al elegir uno se agrega como badge y el select vuelve a quedar vacío */}
+                  <InputSelectCR label='Agregar alérgeno' options={opcionesAlergeno} defaultValue='0'
+                    onChange={(e) => agregarAlergeno(Number(e.target.value))} />
+                  {dataAlergenos.length === 0 && <span className="text-muted small px-2">Primero registra alérgenos en Alérgenos alimentarios.</span>}
+                </Col>
+                <Col lg={12}>
+                  <div className="d-flex flex-wrap gap-2 mx-2">
+                    {form.alergenos.length === 0 && <span className="text-muted small">Sin alérgenos</span>}
+                    {form.alergenos.map((alergeno) => (
+                      <BadgeCR key={alergeno.id_alergeno} id={alergeno.id_alergeno} label={nombreAlergeno(alergeno)} onRemove={quitarAlergeno} />
                     ))}
                   </div>
                 </Col>

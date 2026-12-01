@@ -150,7 +150,7 @@ export function DataTableSimple2<T>({ data, columns, defaultPageSize = 10, mostr
                       <Button
                         size="sm"
                         variant="link"
-                        className="p-0 text-decoration-none"
+                        className="p-0 text-decoration-none text-primary"
                         onClick={() => setSearchColumns(new Set())}
                       >
                         Buscar en todas

@@ -28,6 +28,9 @@ export const ButtonCR: React.FC<AppButtonProps> = ({
   // El resto (title, form, aria-*, onMouseEnter, etc.) va directo al botón
   ...props
 }) => {
+  // Variante link: color primario por defecto (salvo que className traiga su color, ej. text-reset) y sin subrayado
+  const conColorPropio = /\btext-(reset|primary|secondary|success|danger|warning|info|light|dark|body|muted|white|black)\b/.test(className ?? '')
+  const claseLink = variant === 'link' ? `text-decoration-none ${conColorPropio ? '' : 'text-primary'}` : ''
 
   return (
     <Button
@@ -37,8 +40,9 @@ export const ButtonCR: React.FC<AppButtonProps> = ({
       id={id}
       variant={variant}
       disabled={disabled}
-      className={`${className} m-1 d-inline-flex align-items-center justify-content-center gap-2`}
-      style={{padding: '4px 8px', ...style}}
+      className={`${className ?? ''} ${claseLink} m-1 d-inline-flex align-items-center justify-content-center gap-2`}
+      // En link, el texto toma el color del botón (la regla global * { color: var(--cr-color) } lo pintaba oscuro)
+      style={{padding: '4px 8px', ...(variant === 'link' ? { '--cr-color': 'currentColor' } as React.CSSProperties : {}), ...style}}
       onClick={onClick}
     >
       {icon && iconPosition === "left" && icon}
