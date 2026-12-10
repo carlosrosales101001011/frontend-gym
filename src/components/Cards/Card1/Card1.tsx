@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { Card } from 'react-bootstrap'
 
 type Card1Props = {
@@ -7,6 +7,12 @@ type Card1Props = {
   height?: CSSProperties['height']
   /** Clases extra del card (ej. mb-3, h-100) */
   className?: string
+  /** Hace al card elegible: click o Enter / espacio */
+  onClick?: () => void
+  /** Borde del color primario (ej. el card elegido) */
+  seleccionado?: boolean
+  /** Puntas redondeadas en px (ej. 15); sin valor, las del tema */
+  radio?: number
 }
 
 type Card1BodyProps = {
@@ -45,11 +51,22 @@ const Card1Footer = ({ children, className = '' }: Card1SeccionProps) => (
  *   <Card1.Footer>Acciones</Card1.Footer>
  * </Card1>
  */
-export const Card1 = ({ children, height, className = '' }: Card1Props) => (
-  <Card className={`border-rounded-4 overflow-hidden ${className}`} style={{ height }}>
-    {children}
-  </Card>
-)
+export const Card1 = ({ children, height, className = '', onClick, seleccionado = false, radio }: Card1Props) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault()
+    onClick?.()
+  }
+  return (
+    <Card
+      className={`border-rounded-4 overflow-hidden ${seleccionado ? 'border-primary border-2' : ''} ${className}`}
+      style={{ height, cursor: onClick ? 'pointer' : undefined, borderRadius: radio }}
+      {...(onClick && { role: 'button', tabIndex: 0, 'aria-pressed': seleccionado, onClick, onKeyDown })}
+    >
+      {children}
+    </Card>
+  )
+}
 
 Card1.Header = Card1Header
 Card1.Body = Card1Body

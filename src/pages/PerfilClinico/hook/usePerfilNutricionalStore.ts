@@ -12,6 +12,8 @@ export type PerfilNutricional = {
   nombrePerfil: string | null
   uid_image_fotoPerfil: string | null
   uid_image_fotoFrente: string | null
+  /** Ubicación del archivo del plan nutricional en blob_storage (uid_location); lo crea el back con la fecha */
+  uidfile_alimentacion: string | null
   // Hábitos y estilo de vida
   horas_suenio_evida: Decimal
   consumo_agua_evida: Decimal
@@ -79,8 +81,8 @@ export type PerfilNutricional = {
   cirugia_fecha: string | null
 }
 
-/** Lo que se puede guardar de una fecha (id, id_cli, fecha y nombrePerfil no: se eligen al agregarla) */
-export type CampoPerfil = Exclude<keyof PerfilNutricional, 'id' | 'id_cli' | 'fecha' | 'nombrePerfil'>
+/** Lo que se puede guardar de una fecha (id, id_cli, fecha y nombrePerfil no: se eligen al agregarla; uidfile_alimentacion lo pone el back) */
+export type CampoPerfil = Exclude<keyof PerfilNutricional, 'id' | 'id_cli' | 'fecha' | 'nombrePerfil' | 'uidfile_alimentacion'>
 export type CambiosPerfil = Partial<Pick<PerfilNutricional, CampoPerfil>>
 
 type PerfilNutricionalStore = {

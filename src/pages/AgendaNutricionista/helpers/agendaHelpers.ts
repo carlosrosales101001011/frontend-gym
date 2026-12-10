@@ -63,7 +63,7 @@ export const estadosSeleccionables = (estados: EstadoEvento[], esSuperUsuario = 
 export const idEstadoInicial = (estados: EstadoEvento[]) =>
   estadosSeleccionables(estados)[0]?.value ?? 0
 
-export const TEXTO_EVENTO_BLOQUEADO = 'Evento importante'
+export const TEXTO_EVENTO_BLOQUEADO = 'BLOQUEADO'
 
 /** Rango de horas de atención (vista semana) */
 export const HORA_INICIO_AGENDA = 7

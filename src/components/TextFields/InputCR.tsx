@@ -2,7 +2,7 @@ import React from "react";
 import type { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode } from 'react'
 // import classNames from "classnames";
 
-type typeInput='normal-select'| 'multi-select' | 'normal' | 'date'| 'datetime' | 'password' | 'text-area'
+type typeInput='normal-select'| 'multi-select' | 'normal' | 'number' | 'date'| 'datetime' | 'time' | 'password' | 'text-area'
 
 /** Ícono dentro del campo (ej. <IconCR name="search" />) */
 export type IconoInputCR = {
@@ -180,6 +180,14 @@ const renderxType = (type:typeInput)=>{
                 {helperText && <span className="small">{helperText}</span>}
                 </>
             );
+        // Numérico (acepta min, max y step)
+        case 'number':
+            return (
+                <>
+                {renderInput('number')}
+                {helperText && <span className="small">{helperText}</span>}
+                </>
+            );
         case 'password':
             return (
                 <>
@@ -198,6 +206,14 @@ const renderxType = (type:typeInput)=>{
             return (
                 <>
                 {renderInputDate('datetime-local')}
+                {helperText && <span className="small">{helperText}</span>}
+                </>
+            );
+        // Hora del día (HH:mm)
+        case 'time':
+            return (
+                <>
+                {renderInputDate('time')}
                 {helperText && <span className="small">{helperText}</span>}
                 </>
             );

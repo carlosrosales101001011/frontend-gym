@@ -37,6 +37,7 @@ const Perfil = lazy(() => import('@/pages/perfil'));
 const PerfilClinico = lazy(() => import('@/pages/PerfilClinico'));
 const PerfilColaborador = lazy(() => import('@/pages/PerfilColaborador/Index'));
 const PerfilUser = lazy(() => import('@/pages/PerfilUser'));
+const PerfilCuestionario = lazy(() => import('@/pages/PerfilCuestionario'));
 // const PerfilCliente = lazy(() => import('@/pages/PerfilCliente/Index'));
 //TODO: CONFIGURACIONES APROXI
 const GestionModulos = lazy(() => import('@/pages/GestionModulos'));
@@ -59,6 +60,7 @@ const GestionPlanesEntrenamiento = lazy(() => import('@/pages/GestionPlanesEntre
 const GestionMetas = lazy(() => import('@/pages/GestionMeta'));
 const ReporteMetas = lazy(() => import('@/pages/ReporteMeta'));
 const ReporteVentas = lazy(() => import('@/pages/ReporteVentas'));
+const ComparativaVentasMensuales = lazy(() => import('@/pages/ComparativaVentasMensuales'));
 const ReporteCitasNutricion = lazy(() => import('@/pages/ReporteCitasNutricion'));
 const ModulosxUsuario = lazy(() => import('@/pages/GestionModuloxUsuario'));
 const GestionAsistencias = lazy(() => import('@/pages/GestionAsistencias'));
@@ -75,6 +77,7 @@ export const AppRoutes = () => {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path=":url_modulo/*" element={<ProtectedRoutes/>}>
             {/* INVENTARIO */}
+            <Route path="reporte-comparativa-ventas-mensuales" element={<ComparativaVentasMensuales/>}/>
             <Route path="ingredientes" element={<GestionIngredientes/>}/>
             <Route path="tipos-notificaciones" element={<GestionTiposNotificaciones/>}/>
             <Route path="alergenos-alimentarios" element={<GestionAlergenos/>}/>
@@ -121,7 +124,6 @@ export const AppRoutes = () => {
             <Route path="recetas" element={<GestionRecetas/>}/>
             <Route path="modulo-x-user" element={<ModulosxUsuario/>}/>
             <Route path="asistencia" element={<GestionAsistencias/>}/>
-            <Route path="gestion-cuestionario" element={<GestionCuestionarios/>}/>
             <Route path="posibles-ventas" element={<ReportePosiblesVentas/>}/>
             <Route path="reporte-asistencia-clientes" element={<ReporteAsistenciasClientes/>}/>
             <Route path="reporte-clientes-activos" element={<ReporteClientesActivos/>}/>
@@ -129,6 +131,10 @@ export const AppRoutes = () => {
             <Route element={<ProfileGuard gestion="gestion-usuario"/>}>
               <Route path="gestion-usuario" element={<GestionUsuario/>}/>
               <Route path="perfil-usuario/:uid_person" element={<PerfilUser/>}/>
+            </Route>
+            <Route element={<ProfileGuard gestion="gestion-cuestionario"/>}>
+              <Route path="gestion-cuestionario" element={<GestionCuestionarios/>}/>
+              <Route path="perfil-cuestionario/:id" element={<PerfilCuestionario/>}/>
             </Route>
             <Route element={<ProfileGuard gestion="gestion-pacientes"/>}>
               <Route path="gestion-pacientes" element={<GestionPacientes/>}/>

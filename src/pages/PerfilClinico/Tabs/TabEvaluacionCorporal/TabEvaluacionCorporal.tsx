@@ -5,6 +5,7 @@ import { CuadroSegmento } from './CuadroSegmento'
 import { CardEvaluacionAntropometrica } from './CardEvaluacionAntropometrica'
 import { CardAnalisisObesidad } from './CardAnalisisObesidad'
 import { CardObservacionEvaluacion } from './CardObservacionEvaluacion'
+import { CardArchivosEvaluacion } from './CardArchivosEvaluacion'
 import { CardParametrosInvestigacion } from './CardParametrosInvestigacion'
 import { CardComposicionCorporal } from './CardComposicionCorporal'
 import { usePerfilNutricional } from '../../hook/usePerfilNutricional'
@@ -31,6 +32,8 @@ export const TabEvaluacionCorporal = () => {
 
   return (
   <Row>
+    
+        <CardArchivosEvaluacion numero_archivos_permitidos={1} />
       <Col lg={12}>
       <Row>
         <Col lg={6}>
@@ -54,8 +57,8 @@ export const TabEvaluacionCorporal = () => {
           <CuadroSegmento nombre={SEGMENTOS[segmento]} label={label} campo={propsDecimal(`${prefijo}${segmento}` as `${typeof prefijo}${Segmento}`)} />
         )
         return (
-              <Col lg={6}>
-                <CardSeccionCR key={titulo} titulo={titulo} className="mb-3">
+              <Col lg={6} key={titulo}>
+                <CardSeccionCR titulo={titulo} className="mb-3">
                   {/* Lado derecho del paciente a la izquierda de la pantalla (como si estuviera de frente); brazo arriba, pierna abajo */}
                   <div className="d-flex justify-content-center align-items-center gap-2">
                     <div className="d-flex flex-column justify-content-between gap-3 align-self-stretch">

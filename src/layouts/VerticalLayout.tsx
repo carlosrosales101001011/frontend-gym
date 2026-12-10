@@ -1,5 +1,5 @@
 import { Topbar } from '@/components/TopBar/Topbar'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import LeftSidebar from '@/layouts/LeftSidebar'
 import {  useState } from 'react'
 import { type SeccionType } from '@/routes/hook/useUserModuloStore'

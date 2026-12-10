@@ -81,9 +81,10 @@ export const useReporteVentasStore = () => {
      * - por fecha de venta: las ventas del rango (con sus membresías).
      * - por fecha de pago: los ingresos, una fila por pago del rango con los datos de su venta (membresías,
      *   origen, deuda...). Así todo el reporte suma lo que realmente entró en el rango.
+     * `conFechaPago`: por defecto el switch del reporte (otros reportes pasan el suyo)
      */
-    const obtenerVentasRango = async (inicio: string, fin: string): Promise<VentaReporteVentasProps[]> => {
-      if (!porFechaPago) {
+    const obtenerVentasRango = async (inicio: string, fin: string, conFechaPago = porFechaPago): Promise<VentaReporteVentasProps[]> => {
+      if (!conFechaPago) {
         const { data } = await httpClient.get('/venta/rango-fechas', { params: { fecha_inicio: inicio, fecha_fin: fin } })
         return (data.lista as VentaReporteVentasProps[]).map((venta) => ({ ...venta, pago: null }))
       }

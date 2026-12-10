@@ -47,6 +47,17 @@ $variantes-texto-blanco: primary, secondary, success, danger, warning, info, dar
 .bg-black * {
   color: $white !important;
 }
+
+// Azul de link (url), para textos e íconos de "enlazado": $primary es rojo en este proyecto.
+// Oscuro por defecto (azul claro, se lee sobre fondo oscuro); en modo claro, el azul clásico de link.
+.text-azul-url,
+.text-azul-url * {
+  color: #8ab4f8 !important;
+}
+:root[data-theme="light"] .text-azul-url,
+:root[data-theme="light"] .text-azul-url * {
+  color: #1a73e8 !important;
+}
 @import "custom/components/DataTable";
 
 @import "custom/components/TextFields";

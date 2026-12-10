@@ -41,6 +41,7 @@ import { metaSlice } from "@/pages/GestionMeta/store/metaSlice";
 import { reporteMetaSlice } from "@/pages/ReporteMeta/store/reporteMetaSlice";
 import { reporteAsistenciaSlice } from "@/pages/ReporteAsistenciaClientes/store/reporteAsistenciaSlice";
 import { reporteVentasSlice } from "@/pages/ReporteVentas/store/reporteVentasSlice";
+import { comparativaVentasSlice } from "@/pages/ComparativaVentasMensuales/store/comparativaVentasSlice";
 import { reporteCitasSlice } from "@/pages/ReporteCitasNutricion/store/reporteCitasSlice";
 import { compromisoPagoSlice } from "@/pages/GestionCompromisosPagos/store/compromisoPagoSlice";
 import { asistenciasSlice } from "@/pages/GestionAsistencias/store/asistenciasSlice";
@@ -91,6 +92,7 @@ export const store = configureStore({
     REPORTE_META: reporteMetaSlice.reducer,
     REPORTE_ASISTENCIA: reporteAsistenciaSlice.reducer,
     REPORTE_VENTAS: reporteVentasSlice.reducer,
+    COMPARATIVA_VENTAS: comparativaVentasSlice.reducer,
     REPORTE_CITAS: reporteCitasSlice.reducer,
     COMPROMISO_PAGO: compromisoPagoSlice.reducer,
     ASISTENCIAS: asistenciasSlice.reducer,

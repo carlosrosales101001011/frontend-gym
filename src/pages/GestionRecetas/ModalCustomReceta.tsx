@@ -13,7 +13,7 @@ import { BadgeCR } from "@/components/Badge/BadgeCR";
 import { NutricionReceta } from "@/pages/GestionRecetas/ModalDetalleReceta";
 import type { IngredienteProps } from "@/pages/GestionIngredientes/store/ingredienteSlice";
 import { DIFICULTADES_RECETA, initialStateReceta, type RecetaIngredienteProps, type RecetaProps } from "@/pages/GestionRecetas/store/recetaSlice";
-import { calcularNutricion, pasosDe, useRecetaStore } from "@/pages/GestionRecetas/useRecetaStore";
+import { calcularNutricion, pasosDe, preparacionDe, useRecetaStore } from "@/pages/GestionRecetas/useRecetaStore";
 
 /** El select trabaja con números: la dificultad es su posición + 1 (0 = sin elegir) */
 const opcionesDificultad = DIFICULTADES_RECETA.map((d, i) => ({ value: i + 1, label: d }))
@@ -109,8 +109,8 @@ export const ModalCustomReceta = ({id, onHide, show}: {id: number, onHide: ()=>v
     const onSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!validar()) return
-        // Los pasos vacíos no se guardan
-        const preparacion = pasos.map((p) => p.trim()).filter(Boolean).join('\n')
+        // Se guarda como ["paso 1","paso 2",...]; los pasos vacíos no se guardan
+        const preparacion = preparacionDe(pasos)
         const guardado = await guardarReceta({ ...form, id, preparacion }, foto)
         if (guardado) onHide()
     }

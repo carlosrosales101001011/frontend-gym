@@ -8,8 +8,30 @@ import { CONTENEDOR_RECETAS, olvidarImagenReceta } from "@/pages/GestionRecetas/
 import { onSetDataRecetas, type NutricionProps, type RecetaIngredienteProps, type RecetaProps } from "@/pages/GestionRecetas/store/recetaSlice"
 import type { IngredienteProps } from "@/pages/GestionIngredientes/store/ingredienteSlice"
 
-/** Pasos de la preparación (uno por línea), sin su número: lo pone la lista */
-export const pasosDe = (preparacion?: string | null) => (preparacion ?? '').split('\n').map((paso) => paso.replace(/^\d+\.\s*/, '').trim()).filter(Boolean)
+/** Texto de un paso sin su número (lo pone la lista) */
+const limpiarPaso = (paso: unknown) => String(paso ?? '').replace(/^\d+\.\s*/, '').trim()
+
+/**
+ * Pasos de la preparación. En la BD se guarda como arreglo JSON: ["paso 1","paso 2",...];
+ * las recetas antiguas (un paso por línea) también se leen.
+ */
+export const pasosDe = (preparacion?: string | string[] | null): string[] => {
+  if (Array.isArray(preparacion)) return preparacion.map(limpiarPaso).filter(Boolean)
+  const texto = (preparacion ?? '').trim()
+  if (texto.startsWith('[')) {
+    try {
+      const pasos: unknown = JSON.parse(texto)
+      if (Array.isArray(pasos)) return pasos.map(limpiarPaso).filter(Boolean)
+    } catch { /* no es JSON: se lee como texto */ }
+  }
+  return texto.split('\n').map(limpiarPaso).filter(Boolean)
+}
+
+/** Pasos -> lo que se guarda en la BD: ["paso 1","paso 2",...] (null si no hay pasos) */
+export const preparacionDe = (pasos: string[]) => {
+  const limpios = pasos.map(limpiarPaso).filter(Boolean)
+  return limpios.length ? JSON.stringify(limpios) : null
+}
 
 /**
  * Nutrición aproximada para mostrar mientras se arma la receta (la oficial la calcula el backend):
@@ -71,8 +93,8 @@ export const useRecetaStore = () => {
         dificultad,
         // 0 o vacío = sin registrar
         minutos_preparacion: Number(receta.minutos_preparacion) || null,
-        // Vacía = sin registrar
-        preparacion: receta.preparacion?.trim() || null,
+        // ["paso 1","paso 2",...]; sin pasos = sin registrar
+        preparacion: preparacionDe(pasosDe(receta.preparacion)),
         ingredientes: ingredientes.map((i) => ({
           id_ingrediente: i.id_ingrediente,
           id_unidad: i.id_unidad,

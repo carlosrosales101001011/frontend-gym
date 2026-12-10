@@ -13,7 +13,7 @@ import { AiOutlineFilter } from "react-icons/ai";
 import { FaRegSnowflake } from "react-icons/fa";
 import { FaBars } from "react-icons/fa6";
 import { IoSearch } from "react-icons/io5";
-import { MdFavoriteBorder } from "react-icons/md";
+import { MdFavorite, MdFavoriteBorder, MdThumbUp, MdThumbUpOffAlt, MdLink } from "react-icons/md";
 import { LuShoppingBasket } from "react-icons/lu";
 import { FaUsers } from "react-icons/fa";
 import { FaApple } from "react-icons/fa";
@@ -106,6 +106,10 @@ export type IconName =
   | 'archivoExcel'
   | 'estrella'
   | 'estrellaVacia'
+  | 'corazon'
+  | 'like'
+  | 'likeVacio'
+  | 'enlace'
   | 'fijado'
   | 'fijadoVacio'
   | 'arrastrar'
@@ -185,6 +189,10 @@ const icons: Record<IconName, IconType> = {
   archivoExcel: FaRegFileExcel,
   estrella: MdStar,
   estrellaVacia: MdStarBorder,
+  corazon: MdFavorite,
+  like: MdThumbUp,
+  likeVacio: MdThumbUpOffAlt,
+  enlace: MdLink,
   fijado: MdPushPin,
   fijadoVacio: MdOutlinePushPin,
   arrastrar: MdDragIndicator,

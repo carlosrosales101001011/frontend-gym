@@ -13,19 +13,19 @@ import { querys } from '@/types/parametros'
 import { FAKE_IMAGEN, FAKE_RECETAS } from '@/pages/GestionRecetas/fakeRecetas'
 import { BadgesReceta, ModalDetalleReceta } from '@/pages/GestionRecetas/ModalDetalleReceta'
 import type { RecetaProps } from '@/pages/GestionRecetas/store/recetaSlice'
-import { useRecetaStore } from '@/pages/GestionRecetas/useRecetaStore'
+import { pasosDe, useRecetaStore } from '@/pages/GestionRecetas/useRecetaStore'
 import { useImagenReceta } from '@/pages/GestionRecetas/useImagenReceta'
 
 const ALTO_IMAGEN = 160
 /** Palabras de la preparación (sin la numeración de los pasos) que se ven en la card; el resto va en el modal */
 const PALABRAS_PREPARACION = 10
 
-const resumen = (texto = '') => texto.replace(/^\d+\.\s*/gm, '').split(/\s+/).filter(Boolean).slice(0, PALABRAS_PREPARACION).join(' ')
+const resumen = (preparacion?: string | null) => pasosDe(preparacion).join(' ').split(/\s+/).filter(Boolean).slice(0, PALABRAS_PREPARACION).join(' ')
 
-/** Foto de la card: la de ejemplo, la guardada en Azure o la de relleno */
-const ImagenReceta = ({ receta: { imagen, uid_image, titulo } }: { receta: RecetaProps }) => {
+/** Foto de la receta: la de ejemplo, la guardada en Azure o la de relleno. Por defecto ocupa el ancho de la card */
+export const ImagenReceta = ({ receta: { imagen, uid_image, titulo }, alto = ALTO_IMAGEN, className = 'w-100' }: { receta: RecetaProps, alto?: number, className?: string }) => {
   const url = useImagenReceta(imagen ? null : uid_image)
-  return <img src={imagen ?? url ?? FAKE_IMAGEN} alt={titulo} loading="lazy" className="w-100 object-fit-cover flex-shrink-0" style={{ height: ALTO_IMAGEN }} />
+  return <img src={imagen ?? url ?? FAKE_IMAGEN} alt={titulo} loading="lazy" className={`object-fit-cover flex-shrink-0 ${className}`} style={{ height: alto }} />
 }
 
 type CardsRecetasProps = {
@@ -92,7 +92,7 @@ export const CardsRecetas = ({ onOpenModalCustom, otrosBotones, cargado }: Cards
                     </ul>
                     <div className="fw-bold mt-3 mb-1">Preparación</div>
                     <p className="mb-0">
-                      {preparacion ? resumen(preparacion) : <span className="text-muted">Sin preparación registrada.</span>}{' '}
+                      {resumen(preparacion) || <span className="text-muted">Sin preparación registrada.</span>}{' '}
                       <ButtonCR label="ver más..." variant="link" className="align-baseline" style={{ padding: 0 }} onClick={() => setDetalle(receta)} />
                     </p>
                   </Card1.Body>
