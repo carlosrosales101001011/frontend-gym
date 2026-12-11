@@ -3,7 +3,7 @@ import httpClient from '@/common/helpers/httpClient'
 import { mensajeError } from '@/helpers/mensajeError'
 import { useAppDispatch, useAppSelector } from '@/stores/Store'
 import { onSetCargandoEventos, onSetDataEventos, onSetEstadosCita, onSetEventosBuscados, type EventoAgendaProps } from '../store/agendaNutricionistaSlice'
-import { armarEstados, duracionEvento, sumarMinutos, type RangoAgenda } from '../helpers/agendaHelpers'
+import { armarEstados, duracionEvento, esConfirmado, obtenerEstado, sumarMinutos, type RangoAgenda } from '../helpers/agendaHelpers'
 
 /** Cita tal como la devuelve /agenda-nutricionista */
 type CitaApi = {
@@ -20,6 +20,9 @@ type CitaApi = {
   id_estado: number
   label_estado?: string | null
 }
+
+/** Cita confirmada del minicalendario */
+export type CitaConfirmada = { id: number, fecha: string }
 
 /** "HH:mm" a partir de lo que devuelve la columna time del backend */
 const aHoraHHmm = (hora: string) => (hora.includes('T') ? hora.split('T')[1] : hora).slice(0, 5)
@@ -70,6 +73,22 @@ export const useAgendaNutricionistaStore = () => {
       } finally {
         // Si se canceló, la petición que la reemplazó apaga el skeleton
         if (conSkeleton && !signal?.aborted) dispatch(onSetCargandoEventos(false))
+      }
+    }
+
+    /**
+     * Citas confirmadas (id y fecha yyyy-MM-dd) de un rango, para el conteo del minicalendario.
+     * No toca el store: el minicalendario muestra su propio mes. Si falla, null (se deja lo que había).
+     */
+    const obtenerConfirmadas = async (rango: RangoAgenda, signal?: AbortSignal): Promise<CitaConfirmada[] | null> => {
+      try {
+        const { data } = await httpClient.get('/agenda-nutricionista/rango', { params: rango, signal })
+        return (data.lista as CitaApi[])
+          .filter((cita) => esConfirmado(obtenerEstado(estados, cita.id_estado)))
+          .map((cita) => ({ id: cita.id, fecha: cita.fecha.slice(0, 10) }))
+      } catch (e) {
+        if (!signal?.aborted) console.log(e)
+        return null
       }
     }
 
@@ -160,6 +179,7 @@ export const useAgendaNutricionistaStore = () => {
     minutosxcli,
     estados,
     obtenerEventos,
+    obtenerConfirmadas,
     buscarCitasCliente,
     obtenerCitasDeCliente,
     obtenerUidCliente,

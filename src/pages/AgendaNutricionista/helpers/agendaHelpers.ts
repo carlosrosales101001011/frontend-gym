@@ -52,7 +52,7 @@ export const obtenerEstado = (estados: EstadoEvento[], id_estado: number): Estad
 export const esEventoBloqueado = (estados: EstadoEvento[], evento: EventoAgendaProps, esSuperUsuario = false) =>
   !esSuperUsuario && Boolean(obtenerEstado(estados, evento.id_estado).bloqueado)
 
-const esConfirmado = (estado: EstadoEvento) => normalizeText(estado.label).toLowerCase().startsWith('confirmad')
+export const esConfirmado = (estado: EstadoEvento) => normalizeText(estado.label).toLowerCase().startsWith('confirmad')
 
 /** Estados que se pueden asignar en el formulario (los bloqueados, solo un super usuario); Confirmado va primero */
 export const estadosSeleccionables = (estados: EstadoEvento[], esSuperUsuario = false) =>

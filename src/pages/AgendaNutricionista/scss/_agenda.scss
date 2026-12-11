@@ -165,6 +165,7 @@ $agenda-resaltado: #ffd43b;
 
 // ── Minicalendario (a la izquierda del calendario grande) ─────
 .agenda__mini {
+  position: relative; // para el loading al actualizar las confirmadas
   width: 220px;
   flex-shrink: 0;
 }
@@ -182,10 +183,29 @@ $agenda-resaltado: #ffd43b;
   opacity: 0.6;
 }
 
+// Día del mes chico: número y, debajo, sus citas confirmadas
+// Citas confirmadas del día, dentro de su rectángulo debajo del número
+.agenda__mini-confirmadas {
+  min-height: 10px;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 10px;
+}
+
 .agenda__mini-dia {
-  width: 28px;
-  height: 28px;
+  // Rectángulo alto con el número y, debajo, sus confirmadas (en el calendario grande el número sigue en círculo)
+  flex-direction: column;
+  gap: 2px;
+  width: 32px;
+  height: 38px;
+  border-radius: 6px;
   font-size: 12px;
+  line-height: 14px;
+
+  // Hoy (fondo rojo): el conteo en blanco para que se lea
+  &.agenda__numero-dia--hoy .agenda__mini-confirmadas {
+    color: #fff !important;
+  }
 
   &--fuera {
     opacity: 0.4;

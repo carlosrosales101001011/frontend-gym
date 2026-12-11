@@ -1,8 +1,11 @@
 import { useEffect, useEffectEvent } from 'react'
 import { crearSocket } from '@/common/helpers/socketClient'
 
-/** Aviso del backend cuando cualquier usuario crea, edita o elimina una cita */
-export type CambioAgenda = { accion: 'crear' | 'editar' | 'eliminar', id: number }
+/**
+ * Aviso del backend cuando cualquier usuario crea, edita o elimina una cita. id_estado y fecha: los que quedó
+ * teniendo (al eliminar, los que tenía); pueden no venir si el backend es anterior
+ */
+export type CambioAgenda = { accion: 'crear' | 'editar' | 'eliminar', id: number, id_estado?: number, fecha?: string }
 
 /**
  * Mientras la agenda está abierta escucha los cambios de citas (de cualquier usuario, incluido uno mismo),

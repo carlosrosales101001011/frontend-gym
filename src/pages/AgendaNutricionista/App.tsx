@@ -9,7 +9,7 @@ import { ButtonCR } from "@/components/Button/ButtonCR"
 import IconCR from "@/components/Icons/IconCR"
 import { useSesionStore } from "@/hook/useSesionStore"
 import { useAgendaNutricionistaStore } from "./hook/useAgendaNutricionistaStore"
-import { useAgendaTiempoReal } from "./hook/useAgendaTiempoReal"
+import { useAgendaTiempoReal, type CambioAgenda } from "./hook/useAgendaTiempoReal"
 import { initialStateAgendaNutricionista, type EventoAgendaProps } from "./store/agendaNutricionistaSlice"
 import { aFechaISO, aMinutos, ALTO_SLOT, esEventoBloqueado, HORA_FIN_AGENDA, HORA_INICIO_AGENDA, idEstadoInicial, rangoDeVista, saltarDomingo, sumarMinutos, type VistaCalendario } from "./helpers/agendaHelpers"
 import { CalendarioToolbar } from "./components/CalendarioToolbar"
@@ -134,11 +134,16 @@ export const App = () => {
   // Si la cita abierta en el modal fue editada o eliminada (por cualquier usuario), el modal se cierra sin avisar
   // Al cambiar cualquier cita se recarga lo que se ve: el rango y, si se está buscando, las citas del cliente
   // Sin skeleton: es una recarga en segundo plano y no debe parpadear
+  // Para que el minicalendario vuelva a contar las confirmadas (y sepa qué cita cambió; null al reconectarse)
+  const [avisoAgenda, setAvisoAgenda] = useState<{ n: number, cambio: CambioAgenda | null }>({ n: 0, cambio: null })
   const recargarAgenda = () => {
     obtenerEventos(rango, undefined, false)
+    setAvisoAgenda(({ n }) => ({ n: n + 1, cambio: null }))
     if (clienteBuscado) buscarCitasCliente(clienteBuscado.id, false)
   }
   useAgendaTiempoReal(recargarAgenda, (cambio) => {
+    // Llega después de recargarAgenda: el aviso de esa recarga queda con la cita que cambió
+    setAvisoAgenda(({ n }) => ({ n, cambio }))
     if (cambio.accion === 'crear') return
     if (!modalEvento.show || modalEvento.evento.id !== cambio.id) return
     onCerrarModal()
@@ -163,7 +168,7 @@ export const App = () => {
       <div className="card-mode-actual p-3 rounded h-100 d-flex gap-3" style={{ minHeight: 0 }}>
         {/* Minicalendario: click en un número lleva el calendario grande a esa fecha (en pantallas chicas se oculta) */}
         <div className="d-none d-lg-block">
-          <MiniCalendario fecha={fecha} vista={vista} onSeleccionarDia={(dia) => setFecha(saltarDomingo(dia))} />
+          <MiniCalendario fecha={fecha} vista={vista} onSeleccionarDia={(dia) => setFecha(saltarDomingo(dia))} aviso={avisoAgenda} />
           <div className="mt-4">
             <LeyendaEstados vertical />
           </div>
