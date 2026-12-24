@@ -14,6 +14,8 @@ export type EventoAgendaProps = {
   hora_fin: string,
   label_cliente?: string,
   label_nutricionista?: string,
+  /** Color propio del evento (ej. recordatorios); si no viene, el de su estado */
+  color?: string,
 };
 export type AgendaNutricionistaState={
     /** Citas del rango que se ve en el calendario */

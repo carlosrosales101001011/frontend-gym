@@ -46,9 +46,12 @@ export const ButtonCR: React.FC<AppButtonProps> = ({
       onClick={onClick}
     >
       {icon && iconPosition === "left" && icon}
-      <div className="" style={{fontSize: '13px'}}>
-        {label}
-      </div>
+      {/* Sin label no se dibuja: el div vacío + el gap descentraban los botones de solo ícono */}
+      {label != null && label !== '' && (
+        <div className="" style={{fontSize: '13px'}}>
+          {label}
+        </div>
+      )}
       {icon && iconPosition === "right" && icon}
     </Button>
   );

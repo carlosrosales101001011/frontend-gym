@@ -1,4 +1,4 @@
-import logo from '@/assets/img/logo-empresa.jpg'
+import logo from '@/assets/img/logo-empresa.png'
 
 /** Panel del logo: el JPG tiene fondo negro sólido, por eso el panel es negro puro (#000) */
 export const LoginBrand = () => {

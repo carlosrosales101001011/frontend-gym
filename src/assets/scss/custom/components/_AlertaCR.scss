@@ -1,0 +1,133 @@
+// Alertas de mostrarAlerta() / AlertaCR: tarjeta del tema con el color de la variante en el ícono, el acento y la barra de tiempo
+.alerta-cr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1999;
+  background-color: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+  animation: alerta-cr-aparecer 0.2s ease-out;
+}
+
+.alerta-cr {
+  // --alerta-rgb (color de la variante) y --alerta-duracion los pone AlertaCR.tsx
+  // Ícono arriba, título y mensaje debajo, todo centrado
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  width: min(360px, calc(100vw - 2rem));
+  padding: 32px 28px 30px;
+  border: 1px solid $card-border-actual;
+  border-radius: 16px;
+  background-color: $card-actual;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  animation: alerta-cr-entrar 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+
+  &__icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: rgba(var(--alerta-rgb), 0.15);
+    box-shadow: 0 0 0 8px rgba(var(--alerta-rgb), 0.07);
+
+    svg {
+      color: rgb(var(--alerta-rgb)) !important;
+    }
+  }
+
+  &__texto {
+    min-width: 0;
+    width: 100%;
+  }
+
+  &__titulo {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $color-actual;
+  }
+
+  &__concepto {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: $color-actual;
+    opacity: 0.75;
+    overflow-wrap: anywhere;
+  }
+
+  // ✕ en la esquina, fuera del flujo centrado
+  &__cerrar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    opacity: 0.6;
+    transition: opacity 0.15s, background-color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+      background-color: $item-hover-actual;
+    }
+  }
+
+  // Tiempo que le queda en pantalla: se vacía de izquierda a derecha
+  &__tiempo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background-color: rgba(var(--alerta-rgb), 0.15);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgb(var(--alerta-rgb));
+      transform-origin: left;
+      animation: alerta-cr-tiempo var(--alerta-duracion) linear forwards;
+    }
+  }
+}
+
+@keyframes alerta-cr-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes alerta-cr-entrar {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes alerta-cr-tiempo {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alerta-cr,
+  .alerta-cr-overlay {
+    animation: none;
+  }
+}

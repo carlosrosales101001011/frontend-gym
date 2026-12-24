@@ -33,7 +33,7 @@ import { MdZoomIn, MdZoomOut, MdRotateLeft, MdRotateRight } from "react-icons/md
 import { MdCardMembership, MdOutlineFolder, MdOutlineComment, MdOutlineContactPhone } from "react-icons/md";
 import { MdOutlineFileDownload, MdOutlineFileUpload } from "react-icons/md";
 import { FaRegFile, FaRegFileExcel, FaRegFileImage, FaRegFilePdf, FaRegFileWord } from "react-icons/fa";
-import { MdStar, MdStarBorder, MdPushPin, MdOutlinePushPin, MdDragIndicator, MdOutlineViewList, MdAccessTime, MdCardGiftcard, MdHistory } from "react-icons/md";
+import { MdStar, MdStarBorder, MdPushPin, MdOutlinePushPin, MdDragIndicator, MdOutlineViewList, MdAccessTime, MdCardGiftcard, MdHistory, MdOutlineAnnouncement, MdOutlinePlace, MdOutlineStorefront } from "react-icons/md";
 
 export type IconName =
   | "user"
@@ -116,7 +116,10 @@ export type IconName =
   | 'secciones'
   | 'reloj'
   | 'auditoria'
-  | 'regalo';
+  | 'regalo'
+  | 'globoExclamacion'
+  | 'ubicacion'
+  | 'tienda';
 
 const icons: Record<IconName, IconType> = {
   user: FaUser,
@@ -200,7 +203,14 @@ const icons: Record<IconName, IconType> = {
   reloj: MdAccessTime,
   auditoria: MdHistory,
   regalo: MdCardGiftcard,
+  globoExclamacion: MdOutlineAnnouncement,
+  ubicacion: MdOutlinePlace,
+  tienda: MdOutlineStorefront,
 };
+
+/** Nombres de todos los íconos disponibles (ej. para elegir uno en un select) */
+// eslint-disable-next-line react-refresh/only-export-components
+export const NOMBRES_ICONOS = Object.keys(icons) as IconName[];
 
 type Props = {
   name: IconName;

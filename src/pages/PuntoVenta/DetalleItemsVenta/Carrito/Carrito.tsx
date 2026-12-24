@@ -59,20 +59,10 @@ export const ItemMembresia = ({ membresia, onQuitar }: ItemMembresiaProps) => {
     <Card className="card-mode-actual">
       <Card.Body className="d-flex align-items-center gap-3">
         <div className="flex-grow-1 overflow-hidden" style={{ minWidth: 0 }}>
-          <div className="fw-bolder text-truncate fs-5">{membresia.label_programa}</div>
-          <div className="small">{membresia.label_nmeses}</div>
-          <div className="small text-capitalize">
+          <div className="fw-bolder text-truncate fs-5">{membresia.label_programa} . {membresia.label_nmeses}</div>
+          <div className="text-capitalize">
             {formatearFecha(membresia.fecha_inicio)} - {formatearFecha(membresia.fecha_fin)}
           </div>
-          <button
-            type="button"
-            className="carrito__stepper mt-1"
-            onClick={onQuitar}
-            title="Quitar membresía"
-            aria-label="Quitar membresía"
-          >
-            <BsTrash />
-          </button>
         </div>
         {/* Con descuento: el precio del plan tachado, el precio final y el descuento */}
         {membresia.montoDescuento > 0 ? (
@@ -82,7 +72,18 @@ export const ItemMembresia = ({ membresia, onQuitar }: ItemMembresiaProps) => {
             <div className="small">Desc. {getFormatMoney(membresia.montoDescuento)}</div>
           </div>
         ) : (
+          <>
           <div className="fw-bolder fs-5">{membresia.label_precio}</div>
+          <button
+            type="button"
+            className="carrito__stepper mt-1"
+            onClick={onQuitar}
+            title="Quitar membresía"
+            aria-label="Quitar membresía"
+          >
+            <BsTrash />
+          </button>
+          </>
         )}
       </Card.Body>
     </Card>

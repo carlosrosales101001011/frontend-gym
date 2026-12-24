@@ -11,7 +11,7 @@ import { useSesionStore } from "@/hook/useSesionStore"
 import { useAgendaNutricionistaStore } from "./hook/useAgendaNutricionistaStore"
 import { useAgendaTiempoReal, type CambioAgenda } from "./hook/useAgendaTiempoReal"
 import { initialStateAgendaNutricionista, type EventoAgendaProps } from "./store/agendaNutricionistaSlice"
-import { aFechaISO, aMinutos, ALTO_SLOT, esEventoBloqueado, HORA_FIN_AGENDA, HORA_INICIO_AGENDA, idEstadoInicial, rangoDeVista, saltarDomingo, sumarMinutos, type VistaCalendario } from "./helpers/agendaHelpers"
+import { aFechaISO, aMinutos, ALTO_SLOT, DIAS_AGENDA, esEventoBloqueado, HORA_FIN_AGENDA, HORA_INICIO_AGENDA, idEstadoInicial, rangoDeVista, saltarDomingo, sumarMinutos, type VistaCalendario } from "./helpers/agendaHelpers"
 import { CalendarioToolbar } from "./components/CalendarioToolbar"
 import { LeyendaEstados } from "./components/LeyendaEstados"
 import { MiniCalendario } from "./components/MiniCalendario"
@@ -34,7 +34,7 @@ export const App = () => {
   const [vista, setVista] = useState<VistaCalendario>('semana')
   const [fecha, setFecha] = useState(new Date())
   // Solo se piden las citas de lo que se ve (mes, semana o día); se vuelve a pedir al cambiar de vista o de fecha
-  const rango = rangoDeVista(vista, fecha)
+  const rango = rangoDeVista(vista, fecha, DIAS_AGENDA)
   useEffect(() => {
     const ctrl = new AbortController()
     obtenerEventos(rango, ctrl.signal)
@@ -168,13 +168,14 @@ export const App = () => {
       <div className="card-mode-actual p-3 rounded h-100 d-flex gap-3" style={{ minHeight: 0 }}>
         {/* Minicalendario: click en un número lleva el calendario grande a esa fecha (en pantallas chicas se oculta) */}
         <div className="d-none d-lg-block">
-          <MiniCalendario fecha={fecha} vista={vista} onSeleccionarDia={(dia) => setFecha(saltarDomingo(dia))} aviso={avisoAgenda} />
+          <MiniCalendario fecha={fecha} vista={vista} onSeleccionarDia={(dia) => setFecha(saltarDomingo(dia))} aviso={avisoAgenda} diasSemana={DIAS_AGENDA} />
           <div className="mt-4">
             <LeyendaEstados vertical />
           </div>
         </div>
         <div className="flex-grow-1 d-flex flex-column" style={{ minHeight: 0, minWidth: 0 }}>
         <CalendarioToolbar
+          diasSemana={DIAS_AGENDA}
           vista={vista}
           fecha={fecha}
           onCambiarVista={setVista}
@@ -232,6 +233,7 @@ export const App = () => {
         <div ref={contenedorScroll} className="flex-grow-1 scroll-mode-actual overflow-x-hidden" style={{ minHeight: 0 }}>
         {vista === 'mes' && (
           <VistaMes
+            diasSemana={DIAS_AGENDA}
             fecha={fecha}
             eventos={eventosVisibles}
             cargando={cargandoEventos}
@@ -243,6 +245,7 @@ export const App = () => {
         )}
         {vista === 'semana' && (
           <VistaSemana
+            diasSemana={DIAS_AGENDA}
             fecha={fecha}
             eventos={eventosVisibles}
             cargando={cargandoEventos}

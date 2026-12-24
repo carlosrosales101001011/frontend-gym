@@ -59,13 +59,18 @@ export const usePermisosStore = () => {
           await Swal.fire({ icon: 'error', title: 'No se pudo guardar la chincheta', html: mensajeError(error) })
         }
       }
-      /** Secciones del módulo (uid de modulo_x_user); el backend solo las devuelve si el módulo es del usuario */
-      const obtenerSeccionesxUidModulo = async(uid_modulo:string)=>{
+      /**
+       * Secciones del módulo (uid de modulo_x_user); el backend solo las devuelve si el módulo es del usuario.
+       * delModulo = true (módulos personales): las del módulo (seccion_x_modulo), iguales para todos sus usuarios;
+       * false (empresariales): las asignadas al usuario (seccion_x_modulouser). Las dos llegan con la misma forma.
+       */
+      const obtenerSeccionesxUidModulo = async(uid_modulo:string, delModulo = false)=>{
         const peticion = ++ultimaPeticionSecciones.current;
         const esLaUltima = () => peticion === ultimaPeticionSecciones.current;
         try {
           setLoadingSecciones(true);
-          const {data} = await httpClient.get(`/seccion-x-modulouser/user/modulo/uid/${uid_modulo}`)
+          const ruta = delModulo ? '/seccion-x-modulo/user/modulo/uid/' : '/seccion-x-modulouser/user/modulo/uid/'
+          const {data} = await httpClient.get(`${ruta}${uid_modulo}`)
           if (esLaUltima()) dispatch(onSetSecciones(data))
         } catch (error) {
             console.log(error);

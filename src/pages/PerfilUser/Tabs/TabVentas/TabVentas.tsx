@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
 import { LoadingOverlay } from '@/components/Loading/LoadingOverlay'
 import { DataTableSimple2, type ColumnaSimple2 } from '@/components/DataTableSimple/DataTableSimple2'
 import { ButtonCR } from '@/components/Button/ButtonCR'
@@ -7,6 +6,7 @@ import { formatDate } from '@/helpers/FormatDate'
 import { getFormatMoney } from '@/helpers/getFormatMoney'
 import { ModalInfoVentas } from '@/pages/DataVentas/ModalInfoVentas'
 import { totalVenta, useVentasCliente, type VentaClienteProps } from './useVentasCliente'
+import { usePerfilUsuarioContexto } from '../../hook/perfilUsuarioContexto'
 
 type TabVentasProps = {
   /** Si el tab está a la vista: cada vez que se activa se vuelven a pedir las ventas */
@@ -15,7 +15,7 @@ type TabVentasProps = {
 
 /** Ventas del cliente del perfil; "Ver detalle" abre la misma información de venta que el módulo Ventas */
 export const TabVentas = ({ activo }: TabVentasProps) => {
-  const { uid_person } = useParams<{ uid_person: string }>()
+  const { uid_person } = usePerfilUsuarioContexto()
   const { ventas, cargando, obtenerVentas } = useVentasCliente()
   const [idVentaDetalle, setIdVentaDetalle] = useState(0)
 

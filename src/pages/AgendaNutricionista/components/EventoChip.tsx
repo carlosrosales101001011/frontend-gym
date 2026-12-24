@@ -25,10 +25,11 @@ export const EventoChip = ({ evento, onClick, style, dosLineas = false, resaltad
     <button
       type="button"
       className={classNames('agenda__evento', { 'agenda__evento--bloqueado': bloqueado, 'agenda__evento--dos-lineas': dosLineas, 'agenda__evento--resaltado': resaltado })}
-      style={{ backgroundColor: estado.color, ...style }}
+      style={{ backgroundColor: evento.color ?? estado.color, ...style }}
       title={bloqueado
         ? `${evento.hora_inicio} - ${evento.hora_fin} · ${TEXTO_EVENTO_BLOQUEADO} (no editable)`
-        : `${evento.hora_inicio} - ${evento.hora_fin} · ${evento.label_cliente || TEXTO_EVENTO_BLOQUEADO}${evento.label_nutricionista ? ` · ${evento.label_nutricionista}` : ''} · ${estado.label}`}
+        // Con color propio (ej. recordatorio) no tiene estado de cita
+        : `${evento.hora_inicio} - ${evento.hora_fin} · ${evento.label_cliente || TEXTO_EVENTO_BLOQUEADO}${evento.label_nutricionista ? ` · ${evento.label_nutricionista}` : ''}${evento.color ? '' : ` · ${estado.label}`}`}
       onClick={(e) => {
         // Evita que el click llegue a la celda del día / slot de atrás
         e.stopPropagation()
@@ -38,8 +39,11 @@ export const EventoChip = ({ evento, onClick, style, dosLineas = false, resaltad
       {bloqueado && <IconCR name="lock" size={9} className="me-1" />}
       {/* Inicio - fin · duración; el cliente al lado (mes) o abajo (semana) */}
       <span className="agenda__evento-horario">
-        <span className="fw-bold">{evento.hora_inicio} - {evento.hora_fin}</span>
-        <span className="opacity-75"> · {duracionEvento(evento)} min</span>
+        {/* Sin duración (ej. un recordatorio) solo la hora */}
+        {duracionEvento(evento) > 0 ? <>
+          <span className="fw-bold">{evento.hora_inicio} - {evento.hora_fin}</span>
+          <span className="opacity-75"> · {duracionEvento(evento)} min</span>
+        </> : <span className="fw-bold">{evento.hora_inicio}</span>}
       </span>{' '}
       <span className="agenda__evento-nombre">{evento.label_cliente || TEXTO_EVENTO_BLOQUEADO}</span>
     </button>

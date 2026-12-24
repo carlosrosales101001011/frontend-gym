@@ -10,7 +10,7 @@ type InputLabelProps = ComponentProps<typeof InputCR> & {
 
 /**
  * Igual que InputCR (mismas props, tipos y estilo), pero con el label fijo a la izquierda y el campo al lado
- * en vez del label flotante. Si no hay espacio para los dos (según el ancho del contenedor, no de la pantalla),
+ * en vez del label arriba del campo. Si no hay espacio para los dos (según el ancho del contenedor, no de la pantalla),
  * el label pasa arriba del campo. Click en el label enfoca el campo.
  */
 export const InputLabel = ({
@@ -48,7 +48,7 @@ export const InputLabel = ({
         {label}
         {required && <span className="text-danger"> *</span>}
       </label>
-      {/* El campo es un InputCR: su label flotante se oculta (ver _TextFields.scss) */}
+      {/* El campo es un InputCR con label vacío: no dibuja el suyo */}
       <div className="flex-grow-1" style={{ minWidth: 0 }}>
         <InputCR {...props} id={idCampo} label="" required={required} LabelColor={LabelColor} messageErrors={messageErrors} />
       </div>

@@ -36,12 +36,15 @@ export const VistaDia = ({ fecha, eventos, cargando = false, onSeleccionarEvento
           <div
             key={evento.id}
             className={classNames('agenda__dia-item card-mode-actual', { 'item-hover-actual': !bloqueado, 'agenda__dia-item--bloqueado': bloqueado, 'agenda__dia-item--resaltado': evento.id === idResaltado })}
-            style={{ borderLeftColor: estado.color }}
+            style={{ borderLeftColor: evento.color ?? estado.color }}
             onClick={() => onSeleccionarEvento(evento)}
           >
             <div className="fw-bold fs-5" style={{ minWidth: 120 }}>
-              {evento.hora_inicio} - {evento.hora_fin}
-              <div className="small fw-normal opacity-75">{duracionEvento(evento)} min</div>
+              {/* Sin duración (ej. un recordatorio): solo la hora */}
+              {duracionEvento(evento) > 0 ? <>
+                {evento.hora_inicio} - {evento.hora_fin}
+                <div className="small fw-normal opacity-75">{duracionEvento(evento)} min</div>
+              </> : evento.hora_inicio}
             </div>
             {!evento.label_cliente ? (
               <div className="flex-grow-1 fw-bold d-flex align-items-center gap-2">
@@ -50,12 +53,15 @@ export const VistaDia = ({ fecha, eventos, cargando = false, onSeleccionarEvento
             ) : (
               <div className="flex-grow-1">
                 <div className="fw-bold">{evento.label_cliente}</div>
-                <div className="small">Nutricionista: {evento.label_nutricionista}</div>
+                {evento.label_nutricionista && <div className="small">Nutricionista: {evento.label_nutricionista}</div>}
               </div>
             )}
-            <span className="agenda__estado" style={{ backgroundColor: estado.color }}>
-              {estado.label}
-            </span>
+            {/* Con color propio (ej. recordatorio) no tiene estado de cita */}
+            {!evento.color && (
+              <span className="agenda__estado" style={{ backgroundColor: estado.color }}>
+                {estado.label}
+              </span>
+            )}
           </div>
         )
       })}

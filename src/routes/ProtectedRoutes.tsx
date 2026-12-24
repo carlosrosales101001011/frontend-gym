@@ -7,6 +7,7 @@ import { usePermisosStore } from '@/hook/usePermisosStore';
 import { useModuloActual } from '@/hook/useModuloActual';
 import { LoadingOverlay } from '@/components/Loading/LoadingOverlay';
 import { RUTAS_PERFIL } from '@/routes/rutasPerfil';
+import { ID_TIPO_MODULO_PERSONAL } from '@/stores/permisos/permisoSlice';
 
 /** Formato de la url de un módulo (el backend valida lo mismo): minúsculas, números y guiones */
 const PATRON_URL_MODULO = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -32,6 +33,8 @@ export const ProtectedRoutes = () => {
   const puedeCargar = isAuthenticated && formatoValido;
   const modulo = modulos.find((m) => m.modulo?.url === url_modulo);
   const uidModulo = modulo?.uid ?? '';
+  // Módulos personales: sus secciones son las del módulo (seccion_x_modulo); empresariales: las asignadas al usuario (seccion_x_modulouser)
+  const esPersonal = modulo?.modulo?.id_tipo === ID_TIPO_MODULO_PERSONAL;
 
   useEffect(() => {
     if (puedeCargar) obtenerModulos();
@@ -39,8 +42,8 @@ export const ProtectedRoutes = () => {
 
   // Las secciones se piden por el uid_modulo, que se conoce cuando llegan los módulos
   useEffect(() => {
-    if (puedeCargar && uidModulo) obtenerSeccionesxUidModulo(uidModulo);
-  }, [uidModulo, urlSeccion, puedeCargar]);
+    if (puedeCargar && uidModulo) obtenerSeccionesxUidModulo(uidModulo, esPersonal);
+  }, [uidModulo, urlSeccion, puedeCargar, esPersonal]);
 
   // El módulo de la URL queda como módulo actual (store + localStorage)
   useEffect(() => {

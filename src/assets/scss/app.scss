@@ -85,6 +85,8 @@ $variantes-texto-blanco: primary, secondary, success, danger, warning, info, dar
 @import "custom/components/CardResumen";
 @import "custom/components/Item1";
 @import "custom/components/LoadingOverlay";
+@import "custom/components/AlertaCR";
+@import "custom/components/NotificationCR";
 @import "../../pages/GestionProgramasEntrenamiento/scss/cardPrograma";
 @import "../../pages/PuntoVenta/scss/tiendaMembresia";
 @import "../../pages/PuntoVenta/scss/tiendaProductos";

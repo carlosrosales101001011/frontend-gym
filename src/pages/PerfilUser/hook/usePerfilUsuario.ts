@@ -83,7 +83,6 @@ export const usePerfilUsuario = () => {
   const actualizarSistema = async (idUsuario: number, cambios: CambiosSistema) => {
     try {
       await httpClient.patch(`/user/id/${idUsuario}/sistema`, cambios)
-      await Swal.fire({ icon: 'success', title: 'Datos de sistema actualizados', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudieron actualizar los datos de sistema', html: mensajeError(e) })
@@ -95,7 +94,6 @@ export const usePerfilUsuario = () => {
   const actualizarDatosColaborador = async (idPersona: number, datos: Record<string, unknown>) => {
     try {
       await httpClient.patch(`/persona/id_tipo/${ID_TIPO_COLABORADOR}/id/${idPersona}`, payloadDatosPersonales(datos))
-      await Swal.fire({ icon: 'success', title: 'Datos actualizados', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudieron actualizar los datos', html: mensajeError(e) })

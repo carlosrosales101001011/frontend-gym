@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Swal from 'sweetalert2'
 import httpClient from '@/common/helpers/httpClient'
-import { alertaError, mostrarAlerta } from '@/components/Alerta/alertas'
+import { alertaError } from '@/components/Alerta/alertas'
 import type { RecetaProps } from '@/pages/GestionRecetas/store/recetaSlice'
 
 /** Comida del plan de alimentación del paciente (/paciente-alimentacion) */
@@ -53,7 +53,6 @@ export const usePacienteAlimentacion = () => {
   const agregar = async (id_cli: number, datos: DatosComida) => {
     try {
       await httpClient.post('/paciente-alimentacion', { id_cli, ...datos })
-      mostrarAlerta({ variante: 'success', concepto: 'Comida agregada' })
       await cargar(id_cli)
       return true
     } catch (error) {
@@ -89,7 +88,6 @@ export const usePacienteAlimentacion = () => {
     if (!isConfirmed) return
     try {
       await httpClient.delete(`/paciente-alimentacion/id/${comida.id}`)
-      mostrarAlerta({ variante: 'success', concepto: 'Eliminado con éxito' })
       await cargar(id_cli)
     } catch (error) {
       console.log(error)

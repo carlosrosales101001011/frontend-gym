@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId, useLayoutEffect, useRef } from "react";
 import type { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode } from 'react'
 // import classNames from "classnames";
 
@@ -12,6 +12,96 @@ export type IconoInputCR = {
     /** true = fondo gris; '#...' = ese color; sin valor = sin fondo */
     background?: boolean | string;
 }
+
+/** Partes del texto de un text-area que se pintan de otro color (ej. variables [@propiedad]) */
+export type ResaltadoInputCR = {
+    patron: RegExp;
+    color: string;
+}
+
+type FondoResaltadoProps = {
+    textarea: React.RefObject<HTMLTextAreaElement | null>;
+    texto: string;
+    resaltado: ResaltadoInputCR;
+}
+
+/**
+ * Copia del texto encima del textarea (que deja sus letras transparentes) con las coincidencias pintadas.
+ * Copia del textarea las medidas, el padding y la fuente, y sigue su scroll, para que cada letra caiga en el mismo lugar.
+ * Solo cambia el color (no el grosor): otro grosor movería las letras y el cursor quedaría desfasado.
+ */
+const FondoResaltado = ({ textarea, texto, resaltado }: FondoResaltadoProps) => {
+    const capa = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const area = textarea.current;
+        const fondo = capa.current;
+        if (!area || !fondo) return;
+        const copiar = () => {
+            const s = getComputedStyle(area);
+            // Si el textarea muestra barra de scroll, el texto tiene menos ancho
+            const barra = area.offsetWidth - area.clientWidth - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth);
+            Object.assign(fondo.style, {
+                top: `${area.offsetTop}px`,
+                left: `${area.offsetLeft}px`,
+                width: `${area.offsetWidth}px`,
+                height: `${area.offsetHeight}px`,
+                paddingTop: s.paddingTop,
+                paddingBottom: s.paddingBottom,
+                paddingLeft: s.paddingLeft,
+                paddingRight: `${parseFloat(s.paddingRight) + Math.max(0, barra)}px`,
+                borderTopWidth: s.borderTopWidth,
+                borderRightWidth: s.borderRightWidth,
+                borderBottomWidth: s.borderBottomWidth,
+                borderLeftWidth: s.borderLeftWidth,
+                fontFamily: s.fontFamily,
+                fontSize: s.fontSize,
+                fontWeight: s.fontWeight,
+                lineHeight: s.lineHeight,
+                letterSpacing: s.letterSpacing,
+                wordSpacing: s.wordSpacing,
+                textIndent: s.textIndent,
+            });
+            fondo.scrollTop = area.scrollTop;
+        };
+        copiar();
+        const observador = new ResizeObserver(copiar);
+        observador.observe(area);
+        const alScroll = () => { fondo.scrollTop = area.scrollTop; };
+        area.addEventListener('scroll', alScroll);
+        return () => {
+            observador.disconnect();
+            area.removeEventListener('scroll', alScroll);
+        };
+    }, [textarea]);
+
+    // Al escribir el textarea puede hacer scroll solo: la copia lo sigue
+    useLayoutEffect(() => {
+        if (capa.current && textarea.current) capa.current.scrollTop = textarea.current.scrollTop;
+    });
+
+    const { patron, color } = resaltado;
+    const global = new RegExp(patron.source, patron.flags.includes('g') ? patron.flags : `${patron.flags}g`);
+    const partes: React.ReactNode[] = [];
+    let desde = 0;
+    for (const m of texto.matchAll(global)) {
+        if (!m[0]) continue;
+        partes.push(texto.slice(desde, m.index));
+        // font: inherit: la regla global * { font-size } no debe cambiar el tamaño de la parte pintada
+        partes.push(<span key={m.index} style={{ color, font: 'inherit' }}>{m[0]}</span>);
+        desde = m.index + m[0].length;
+    }
+    partes.push(texto.slice(desde));
+
+    return (
+        <div ref={capa} aria-hidden className="position-absolute overflow-hidden"
+            style={{ boxSizing: 'border-box', borderStyle: 'solid', borderColor: 'transparent', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', pointerEvents: 'none' }}>
+            {partes}
+            {/* Un salto de línea al final no crea renglón sin algo detrás */}
+            {' '}
+        </div>
+    );
+};
 
 /** Cada ícono ocupa un cuadro del alto del campo */
 const ANCHO_ICONO = 32
@@ -36,8 +126,11 @@ startAdornment?: ReactNode;
 endAdornment?: ReactNode;
 className?: string;
 messageErrors?:string;
+classNameTextfield?: string;
 /** Íconos dentro del campo, a la izquierda o derecha, con fondo opcional (ver IconoInputCR) */
 iconos?: IconoInputCR[];
+/** Solo text-area: pinta de un color las partes del texto que coinciden con el patrón (ver ResaltadoInputCR) */
+resaltar?: ResaltadoInputCR;
 }
 export const InputCR: React.FC<TextLabelProps> = ({
 label,
@@ -48,14 +141,21 @@ required = false,
 messageErrors='',
 onChange,
 iconos = [],
+classNameTextfield='m-2',
+resaltar,
 ...props
 }) => {
-const classNameLabel = `${LabelColor}`;
+const refTextArea = useRef<HTMLTextAreaElement>(null);
+const classNameLabel = LabelColor ?? '';
+// El label (arriba del campo) apunta al campo: click en el label lo enfoca
+const idAuto = useId();
+const idCampo = props.id ?? idAuto;
+const conError = messageErrors.trim().length !== 0;
 // const onFocusInput = ()=>{
 //     setisFocusableSelect(!isFocusableSelect)
 // }
 
-// Íconos: el texto y la etiqueta se corren para no quedar debajo de ellos
+// Íconos: el texto se corre para no quedar debajo de ellos
 const izquierda = iconos.filter((icono) => (icono.position ?? 'left') === 'left')
 const derecha = iconos.filter((icono) => icono.position === 'right')
 const estiloInput: React.CSSProperties = {
@@ -63,7 +163,6 @@ const estiloInput: React.CSSProperties = {
     ...(izquierda.length ? { paddingLeft: izquierda.length * ANCHO_ICONO + 8 } : {}),
     ...(derecha.length ? { paddingRight: derecha.length * ANCHO_ICONO + 8 } : {}),
 }
-const estiloLabel: React.CSSProperties | undefined = izquierda.length ? { left: izquierda.length * ANCHO_ICONO + 8 } : undefined
 const renderIconos = () => (
     <>
         {[...izquierda.map((icono, i) => ({ icono, lado: 'left' as const, i })), ...derecha.map((icono, i) => ({ icono, lado: 'right' as const, i }))]
@@ -83,7 +182,7 @@ const renderIconos = () => (
 )
 
 const renderInput = (typeInput:HTMLInputTypeAttribute) => (
-    <div className="bg-actual">
+    <div>
         <div
         className="textfield-filled"
         >
@@ -93,11 +192,11 @@ const renderInput = (typeInput:HTMLInputTypeAttribute) => (
             placeholder=" "
             required={required}
             {...props}
+            id={idCampo}
             style={estiloInput}
             onChange={onChange}
         />
             
-            <label className={`textfield-label ${messageErrors.trim().length !==0 && 'text-danger'} ${classNameLabel}`} style={estiloLabel}>{label}{required && <span className="text-danger"> *</span>}</label>
             {renderIconos()}
         </div>
     </div>
@@ -118,19 +217,22 @@ const renderTextArea = () => {
     };
     
     return (
-        <div className="bg-actual">
+        <div>
             <div
             className="textfield-filled"
             >
+            {/* Con resaltar: el texto se ve en la copia de encima; el textarea solo deja ver el cursor y la selección */}
+            {resaltar && <FondoResaltado textarea={refTextArea} texto={String(props.value ?? '')} resaltado={resaltar} />}
             <textarea
+                ref={refTextArea}
                 className={`textfield-input input-mode-actual form-control ${messageErrors.trim().length !==0 && 'border-danger'}`}
                 placeholder=" "
                 required={required}
-                style={{height: '90px'}}
+                style={{height: '90px', ...(resaltar ? { color: 'transparent', caretColor: 'var(--cr-color)' } : {})}}
                 onChange={handleDateChange}
                 {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
+                id={idCampo}
             />
-                <label className={`textfield-label ${messageErrors.trim().length !==0 && 'text-danger'} ${classNameLabel}`}>{label}{required && <span className="text-danger"> *</span>}</label>
             </div>
         </div>
     )
@@ -153,7 +255,7 @@ const renderInputDate = (typeInput:HTMLInputTypeAttribute) => {
     return (
         <div className="">
             <div
-            className="textfield-filled"
+            className={`textfield-filled ${classNameTextfield}`}
             >
             <input
             maxLength={typeInput === 'date' ? 10 : undefined}
@@ -162,10 +264,10 @@ const renderInputDate = (typeInput:HTMLInputTypeAttribute) => {
                 placeholder=" "
                 required={required}
                 {...props}
+                id={idCampo}
                 style={estiloInput}
                 onChange={typeInput === 'date' ? handleDateChange : onChange}
             />
-                <label className={`textfield-label ${messageErrors.trim().length !==0 && 'text-danger'} ${classNameLabel}`} style={estiloLabel}>{label}{required && <span className="text-danger"> *</span>}</label>
                 {renderIconos()}
             </div>
         </div>
@@ -236,7 +338,13 @@ const renderxType = (type:typeInput)=>{
     }
 }
 return (
-    <div className="input-textfield m-2" >
+    <div className={`input-textfield ${classNameTextfield}`} >
+        {/* Label arriba del campo; sin label (ej. InputLabel, que pone el suyo) no ocupa lugar */}
+        {label && (
+            <label htmlFor={idCampo} className={`textfield-label-arriba ${conError ? 'text-danger' : classNameLabel}`}>
+                {label}{required && <span className="text-danger"> *</span>}
+            </label>
+        )}
         <div >
             {renderxType(type)}
         </div>

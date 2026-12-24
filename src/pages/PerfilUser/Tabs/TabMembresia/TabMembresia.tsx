@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
 import { Col, Row } from 'react-bootstrap'
 import { LoadingOverlay } from '@/components/Loading/LoadingOverlay'
 import { useMembresiasCliente } from './useMembresiasCliente'
 import { ItemMembresia } from './ItemMembresia'
+import { usePerfilUsuarioContexto } from '../../hook/perfilUsuarioContexto'
 
 type TabMembresiaProps = {
   /** Si el tab está a la vista: cada vez que se activa se vuelven a pedir las membresías */
@@ -12,7 +12,7 @@ type TabMembresiaProps = {
 
 /** Membresías del cliente del perfil (sale del seguimiento de membresías) */
 export const TabMembresia = ({ activo }: TabMembresiaProps) => {
-  const { uid_person } = useParams<{ uid_person: string }>()
+  const { uid_person } = usePerfilUsuarioContexto()
   const { membresias, cargando, obtenerMembresias } = useMembresiasCliente()
 
   useEffect(() => {

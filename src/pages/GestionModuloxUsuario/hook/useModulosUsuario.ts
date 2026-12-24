@@ -44,7 +44,6 @@ export const useModulosUsuario = () => {
   const guardarModulos = async (idUsuario: number, modulos: ModuloAsignado[]) => {
     try {
       await httpClient.put(`/modulo-x-user/usuario/${idUsuario}`, { modulos })
-      await Swal.fire({ icon: 'success', title: 'Módulos guardados', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudieron guardar los módulos', html: mensajeError(e) })

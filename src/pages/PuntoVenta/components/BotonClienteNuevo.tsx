@@ -30,13 +30,20 @@ export const BotonClienteNuevo = ({ soloIcono = false }: BotonClienteNuevoProps 
 
   return (
     <>
-      <ButtonCR
-        label={soloIcono ? undefined : "Cliente nuevo"}
-        icon={<IconCR name="plus" size={14} />}
-        className="text-nowrap"
-        style={{ height: 40 }}
-        onClick={() => setAbierto(true)}
-      />
+      {/* Caja del alto del campo del buscador (40px) y con su mismo margen inferior (mb-2 = su m-2): el botón queda centrado con el campo */}
+      <div className="d-flex align-items-center flex-shrink-0 mb-2 me-2" style={{ height: 40 }}>
+        <ButtonCR
+          variant="outline-primary"
+          label={soloIcono ? undefined : 'Cliente nuevo'}
+          icon={<IconCR name="plus" size={18} className="" />}
+          className="text-nowrap rounded-3"
+          // --cr-color: el ícono y el texto toman el color del botón (rojo; blanco al pasar el mouse)
+          style={{ height: 30, ...(soloIcono ? { width: 30, padding: 0 } : { padding: '0 14px' }), ...({ '--cr-color': 'currentColor' } as React.CSSProperties) }}
+          title="Agregar cliente nuevo"
+          aria-label="Agregar cliente nuevo"
+          onClick={() => setAbierto(true)}
+        />
+      </div>
       {/* Se monta al abrir para que el form arranque limpio */}
       {abierto && <ModalCustomClientes id={0} show onHide={() => setAbierto(false)} onCreado={alCrear} />}
     </>

@@ -39,7 +39,6 @@ export const ModalCambiarPassword = ({ show, onHide }: ModalCambiarPasswordProps
     try {
       await cambiarPassword(password_actual, password_nueva)
       onHide()
-      await Swal.fire({ icon: 'success', title: 'Contraseña actualizada', timer: 1800, showConfirmButton: false })
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudo cambiar la contraseña', html: mensajeError(e) })
     } finally {

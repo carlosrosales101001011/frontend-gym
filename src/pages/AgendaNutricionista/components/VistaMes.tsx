@@ -1,6 +1,6 @@
 import classNames from 'classnames'
 import { format, isSameMonth, isToday } from 'date-fns'
-import { diasDelMes, diasDeLaSemana, eventosDelDia } from '../helpers/agendaHelpers'
+import { DIAS_SEMANA, diasDelMes, diasDeLaSemana, eventosDelDia, type DiaSemana } from '../helpers/agendaHelpers'
 import type { EventoAgendaProps } from '../store/agendaNutricionistaSlice'
 import { EventoChip } from './EventoChip'
 import { es } from 'date-fns/locale'
@@ -20,17 +20,21 @@ type VistaMesProps = {
   onVerDia: (dia: Date) => void
   /** Cita con borde brillante (coincidencia actual del buscador) */
   idResaltado?: number
+  /** Días que se muestran (default: toda la semana) */
+  diasSemana?: DiaSemana[]
+  /** Texto al pasar el mouse por un día */
+  tituloDia?: string
 }
 
-export const VistaMes = ({ fecha, eventos, cargando = false, onSeleccionarDia, onSeleccionarEvento, onVerDia, idResaltado }: VistaMesProps) => {
+export const VistaMes = ({ fecha, eventos, cargando = false, onSeleccionarDia, onSeleccionarEvento, onVerDia, idResaltado, diasSemana = DIAS_SEMANA, tituloDia = 'Click para agendar en la semana de este día' }: VistaMesProps) => {
   return (
-    <div className="agenda__mes">
-      {diasDeLaSemana(fecha).map((dia) => (
+    <div className="agenda__mes" style={{ gridTemplateColumns: `repeat(${diasSemana.length}, minmax(0, 1fr))` }}>
+      {diasDeLaSemana(fecha, diasSemana).map((dia) => (
         <div key={dia.toISOString()} className="agenda__mes-cabecera text-capitalize">
           {format(dia, 'EEEE', { locale: es })}
         </div>
       ))}
-      {diasDelMes(fecha).map((dia, indiceDia) => {
+      {diasDelMes(fecha, diasSemana).map((dia, indiceDia) => {
         const eventosDia = eventosDelDia(eventos, dia)
         const ocultos = eventosDia.length - MAX_EVENTOS_POR_DIA
         return (
@@ -41,7 +45,7 @@ export const VistaMes = ({ fecha, eventos, cargando = false, onSeleccionarDia, o
               'agenda__mes-dia--hoy': isToday(dia),
             })}
             onClick={() => { if (!cargando) onSeleccionarDia(dia) }}
-            title={cargando ? 'Cargando citas…' : 'Click para agendar en la semana de este día'}
+            title={cargando ? 'Cargando citas…' : tituloDia}
           >
             <button
               type="button"

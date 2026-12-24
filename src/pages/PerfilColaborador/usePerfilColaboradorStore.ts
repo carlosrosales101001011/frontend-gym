@@ -44,7 +44,6 @@ export const usePerfilColaboradorStore = () => {
         try {
             await httpClient.patch(`/persona/id_tipo/${ID_TIPO_COLABORADOR}/id/${id}`, { ...payloadDatosPersonales(datos), id_estado: Number(datos.id_estado) || 0 });
             await obtenerDataColaboradorxUID(uid_colaborador);
-            await Swal.fire({ icon: 'success', title: 'Datos actualizados', timer: 1500, showConfirmButton: false });
             return true
         } catch (error) {
             await Swal.fire({ icon: 'error', title: 'No se pudieron actualizar los datos', html: mensajeError(error) });

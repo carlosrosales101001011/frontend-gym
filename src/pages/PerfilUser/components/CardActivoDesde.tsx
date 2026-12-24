@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
 import { duracionRedondeada } from '@/helpers/duracionRedondeada'
 import { useRachaCliente } from '../hook/useRachaCliente'
+import { usePerfilUsuarioContexto } from '../hook/perfilUsuarioContexto'
 
 /**
  * Card verde del perfil: desde qué día el cliente está activo sin cortar y cuántas membresías seguidas lleva.
  * Si hoy no tiene una membresía activa no se muestra.
  */
 export const CardActivoDesde = () => {
-  const { uid_person } = useParams<{ uid_person: string }>()
+  const { uid_person } = usePerfilUsuarioContexto()
   const { racha, obtenerRacha } = useRachaCliente()
 
   useEffect(() => {

@@ -14,7 +14,7 @@ import { ID_TIPO_COLABORADOR } from './hook/usePerfilUsuario'
  * además de @usuario, rol y si es super usuario. La foto solo la cambia quien puede editar.
  */
 export const CardInfo = () => {
-  const { perfil, cargando, recargar } = usePerfilUsuarioContexto()
+  const { perfil, cargando, recargar, enModal } = usePerfilUsuarioContexto()
   const { subiendo, subirFoto, eliminarFoto } = useFotoPerfil(ID_TIPO_COLABORADOR)
   const [showModalAvatar, setShowModalAvatar] = useState(false)
 
@@ -35,7 +35,8 @@ export const CardInfo = () => {
 
   return (
     <div className='card-info d-flex flex-column position-relative' style={{ minHeight: '200px' }}>
-      <PageBreadCumb title={nombreCompleto} />
+      {/* En el modal "Mi perfil" no se cambia el título de la pestaña (al cerrarlo quedaría el nombre) */}
+      {!enModal && <PageBreadCumb title={nombreCompleto} />}
       <LoadingOverlay show={cargando && !perfil} interno texto='Cargando usuario' />
       {usuario && (
         <>

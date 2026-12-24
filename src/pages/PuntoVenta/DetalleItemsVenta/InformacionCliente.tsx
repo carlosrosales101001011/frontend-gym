@@ -30,47 +30,52 @@ export const InformacionCliente = () => {
           Información de la venta
         </Card.Title>
 
-        <div className="mb-3">
+        <div className="">
           <InputCR
             type='date'
             label='Fecha de venta'
             value={venta.fecha_venta}
+            classNameTextfield={'m-1'}
             onChange={(e) => onActualizarVenta('fecha_venta', e.target.value)}
             required
           />
         </div>
 
-        <div className="mb-3">
+        <div className="">
           <BuscadorPersona
             idTipo={ID_TIPO_COLABORADOR}
             label='Asesor / Vendedor'
-            placeholder='Buscar Asesor por nombre, DNI o Telefono'
+            placeholder='Buscar Asesor'
             value={asesorSeleccionado}
             onSelect={onSelectAsesor}
             soloNombre
+            classNameTextfield='m-1'
           />
         </div>
 
         {/* Buscador de cliente y, a su lado, "+" para crear uno nuevo */}
-        <div className="mb-3 d-flex align-items-end gap-2">
+        <div className=" d-flex align-items-end gap-2">
           <div className="flex-grow-1 min-w-0">
             <BuscadorPersona
               idTipo={ID_TIPO_CLIENTE}
               label='Cliente'
-              placeholder='Buscar Cliente por nombre, DNI o Telefono'
+              placeholder='Buscar Cliente'
               value={clienteSeleccionado}
               onSelect={onSelectCliente}
+              classNameTextfield='m-1'
+              soloNombre
             />
           </div>
           <BotonClienteNuevo soloIcono />
         </div>
 
         {/* Mismo formulario que el paso "Detalle de la venta": siempre editable */}
-        <Row>
+        <Row >
           <Col lg={12}>
             <InputSelectCR
               options={dataTipoCliente}
               label='Tipo de cliente'
+              classNameTextfield='m-1'
               defaultValue={String(venta.id_tipo_cli)}
               onChange={(e) => onActualizarVenta('id_tipo_cli', Number(e.target.value))}
             />
@@ -79,6 +84,7 @@ export const InformacionCliente = () => {
             <InputSelectCR
               options={dataOrigenVenta}
               label='Origen'
+              classNameTextfield='m-1'
               defaultValue={String(venta.id_origen)}
               onChange={(e) => onActualizarVenta('id_origen', Number(e.target.value))}
               required
@@ -87,6 +93,7 @@ export const InformacionCliente = () => {
           <Col lg={12}>
             <InputSelectCR
               options={sucursales}
+              classNameTextfield='m-1'
               label='Sucursal'
               defaultValue={String(venta.id_sucursal)}
               onChange={(e) => onActualizarVenta('id_sucursal', Number(e.target.value))}
@@ -95,6 +102,7 @@ export const InformacionCliente = () => {
           </Col>
           <Col lg={12}>
             <InputSelectCR
+              classNameTextfield='m-1'
               options={dataComprobantes}
               label='Tipo de comprobante'
               defaultValue={String(venta.id_tipo_comprobante)}
@@ -105,6 +113,7 @@ export const InformacionCliente = () => {
             <InputCR
               type='normal'
               label='Comprobante'
+              classNameTextfield='m-1'
               value={venta.n_comprobante}
               onChange={(e) => onActualizarVenta('n_comprobante', e.target.value)}
             />
@@ -112,6 +121,7 @@ export const InformacionCliente = () => {
           <Col lg={12}>
             <InputCR
               type='text-area'
+              classNameTextfield='m-1'
               label='Observacion'
               value={venta.observacion}
               onChange={(e) => onActualizarVenta('observacion', e.target.value)}

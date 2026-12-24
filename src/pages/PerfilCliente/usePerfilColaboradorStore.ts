@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
 import Swal from "sweetalert2";
 import httpClient from "@/common/helpers/httpClient";
-import { alertaError, mostrarAlerta } from "@/components/Alerta/alertas";
+import { alertaError } from "@/components/Alerta/alertas";
 import { onSetDataColaborador, type ColaboradorProps } from "@/pages/PerfilCliente/store/perfilColaboradorSlice";
 import { useState } from "react";
 import { onSetContratosColaborador } from "@/pages/PerfilCliente/store/contratoColaboradorSlice";
@@ -33,7 +33,6 @@ export const usePerfilColaboradorStore = () => {
         try {
             await httpClient.patch(`/persona/id_tipo/${ID_TIPO_CLIENTE}/id/${id}`, payloadDatosPersonales(datos));
             await obtenerDataColaboradorxUID(uid_person);
-            mostrarAlerta({ variante: 'success', concepto: 'Datos actualizados con éxito' });
             return true
         } catch {
             alertaError();
@@ -60,7 +59,6 @@ export const usePerfilColaboradorStore = () => {
         if (!isConfirmed) return false
         try {
             await httpClient.delete(`/persona/id_tipo/${ID_TIPO_CLIENTE}/id/${id}`);
-            mostrarAlerta({ variante: 'success', concepto: 'Eliminado con éxito' });
             return true
         } catch {
             alertaError();

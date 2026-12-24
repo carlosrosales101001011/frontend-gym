@@ -23,7 +23,6 @@ export const useSeccionesModuloUsuario = () => {
     try {
       await httpClient.put(`/seccion-x-modulouser/modulo-usuario/${idModuloUser}`, { ids_seccion })
       await searcher()
-      await Swal.fire({ icon: 'success', title: 'Secciones guardadas', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudieron guardar las secciones', html: mensajeError(e) })

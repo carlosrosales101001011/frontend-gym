@@ -1,0 +1,115 @@
+// NotificationCR: tarjeta flotante del tema con header, body y footer
+.notification-cr {
+  position: relative;
+  width: min(380px, calc(100vw - 2rem));
+  border: 1px solid $card-border-actual;
+  border-radius: 6px;
+  background-color: $card-actual;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2), 0 3px 10px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  animation: notification-cr-entrar 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px 0 16px;
+  }
+
+  &__titulo {
+    min-width: 0;
+    flex-grow: 1;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $color-actual;
+  }
+
+  &__cerrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    opacity: 0.6;
+    transition: opacity 0.15s, background-color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+      background-color: $item-hover-actual;
+    }
+  }
+
+  &__body {
+    padding: 6px 16px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: $color-actual;
+    overflow-wrap: anywhere;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 12px 12px;
+  }
+}
+
+// Check verde del header de las notificaciones del CRUD (mostrarNotificacion)
+.notification-cr__icono-exito {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: rgba(var(--bs-success-rgb), 0.15);
+
+  svg {
+    color: var(--bs-success) !important;
+  }
+}
+
+// Tiempo que le queda (con tiempoEnPantalla): se vacía de izquierda a derecha
+.notification-cr__tiempo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: rgba(var(--bs-success-rgb), 0.15);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--bs-success);
+    transform-origin: left;
+    animation: notification-cr-tiempo var(--notification-duracion) linear forwards;
+  }
+}
+
+@keyframes notification-cr-tiempo {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes notification-cr-entrar {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-cr {
+    animation: none;
+  }
+}

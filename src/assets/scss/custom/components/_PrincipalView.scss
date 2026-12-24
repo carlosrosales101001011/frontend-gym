@@ -13,6 +13,14 @@
             width: 100%;
         }
     }
+
+    // Contenido de la página (debajo del topbar): 5px a cada lado.
+    // `clip` corta solo lo que se sale a lo ancho, sin crear un contenedor con scroll:
+    // no aparece la barra horizontal, el scroll vertical sigue siendo el de la página y `position: sticky` funciona
+    &__contenido {
+        padding-inline: 5px;
+        overflow-x: clip;
+    }
 }
 
 .view-h-100{

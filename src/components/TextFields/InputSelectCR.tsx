@@ -1,4 +1,4 @@
-import React, {  useRef, useState } from "react";
+import React, { useId, useRef } from "react";
 import type { SelectHTMLAttributes, ReactNode } from "react";
 import Select, { type SingleValue, type StylesConfig } from 'react-select'
 interface SelectOption {
@@ -17,6 +17,7 @@ interface SelectCRProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "m
   defaultValue?:string;
   required?: boolean;
   autoFocus?: boolean;
+  classNameTextfield?: string;
   onBlur?: (event: React.FocusEvent<HTMLElement>) => void;
 }
 export const InputSelectCR: React.FC<SelectCRProps> = ({
@@ -30,23 +31,18 @@ export const InputSelectCR: React.FC<SelectCRProps> = ({
   autoFocus = false,
   onBlur,
   disabled = false,
+  classNameTextfield='m-2'
 }) => {
   const hasError = messageErrors.trim().length !== 0;
   const classNameLabel = LabelColor ?? "";
   const ref = useRef(null)
-  const [isFocused, setIsFocused] = useState(false);
-
-const handleFocus = () => {
-  setIsFocused(true);
-};
-
+  // El label (arriba del campo) apunta al select: click en el label lo abre
+  const idCampo = useId()
 const handleBlur = (event: React.FocusEvent<HTMLElement>) => {
-  setIsFocused(false);
   onBlur?.(event);
 };
 
 const selectedOption = options?.find((opt) => opt.value === Number(defaultValue));
-const hasValue = selectedOption !== undefined;
   const onChange1 = (option: SingleValue<SelectOption>)=>{
   const val = option?.value ?? 0;
 
@@ -101,21 +97,27 @@ const customStyles: StylesConfig<SelectOption, false> = {
 };
 
   return (
-    <div className="input-textfield m-2">
-      {/* Estados para el CSS (_TextFields.scss): foco pinta borde/etiqueta primario, error en rojo */}
-      <div className={`textfield-filled inputselect ${isFocused ? 'inputselect--focus' : ''} ${hasError ? 'inputselect--error' : ''}`}>
+    <div className={`input-textfield ${classNameTextfield}`}>
+      {/* Label arriba del campo; sin label no ocupa lugar */}
+      {label && (
+        <label htmlFor={idCampo} className={`textfield-label-arriba ${hasError ? "text-danger" : classNameLabel}`}>
+          {label}{required && <span className="text-danger"> *</span>}
+        </label>
+      )}
+      {/* Error en rojo (ver _TextFields.scss); el foco lo pinta react-select y el label usa :focus-within */}
+      <div className={`textfield-filled inputselect ${hasError ? 'inputselect--error' : ''}`}>
         <Select
           className="inputselect__select"
           unstyled
           styles={customStyles}
-          onFocus={handleFocus}
           onChange={onChange1}
           onBlur={handleBlur}
           value={selectedOption}
           classNamePrefix="react-select"
           options={options}
           ref={ref}
-          placeholder=''
+          inputId={idCampo}
+          placeholder='Seleccionar'
           autoFocus={autoFocus}
           isDisabled={disabled}
           maxMenuHeight={OPTION_HEIGHT * VISIBLE_OPTIONS}
@@ -123,15 +125,6 @@ const customStyles: StylesConfig<SelectOption, false> = {
           menuPortalTarget={document.body}
           menuPosition="fixed"
         />
-        <label
-          className={`textfield-label ${
-            (isFocused || hasValue)
-              ? "label-select-focus"
-              : "label-select-blur"
-          } ${hasError ? "text-danger" : ""} ${classNameLabel}`}
-        >
-          {label}{required && <span className="text-danger"> *</span>}
-        </label>
       </div>
       {
         messageErrors.trim().length !==0 && (

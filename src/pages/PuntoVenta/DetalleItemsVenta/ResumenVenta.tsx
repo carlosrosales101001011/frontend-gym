@@ -44,7 +44,7 @@ export const ResumenVenta = ({ avisoMembresia = false }: ResumenVentaProps) => {
           <Card.Body className='scroll-mode-actual overflow-x-hidden' style={{ minHeight: 0 }}>
               <div className='d-flex align-items-center gap-2 flex-wrap mb-2'>
                 <Card.Title style={{fontSize: '17px'}} className='fw-bolder mb-0'>
-                    Resumen de la venta
+                    Detalle de la venta
                 </Card.Title>
                 {mostrarAviso && (
                   <Alert variant='warning' className='py-1 px-2 mb-0 small fw-semibold'>

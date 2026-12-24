@@ -5,7 +5,7 @@ import { es } from 'date-fns/locale'
 import { ButtonCR } from '@/components/Button/ButtonCR'
 import IconCR from '@/components/Icons/IconCR'
 import { LoadingOverlay } from '@/components/Loading/LoadingOverlay'
-import { aFechaISO, diasDelMes, diasDeLaSemana, esConfirmado, obtenerEstado, rangoDeVista, type VistaCalendario } from '../helpers/agendaHelpers'
+import { aFechaISO, DIAS_SEMANA, diasDelMes, diasDeLaSemana, esConfirmado, obtenerEstado, rangoDeVista, type DiaSemana, type VistaCalendario } from '../helpers/agendaHelpers'
 import { useAgendaNutricionistaStore, type CitaConfirmada } from '../hook/useAgendaNutricionistaStore'
 import type { CambioAgenda } from '../hook/useAgendaTiempoReal'
 
@@ -20,13 +20,15 @@ type MiniCalendarioProps = {
    * cambio es la cita que cambió (null al reconectarse). Si toca una confirmada, se muestra el loading.
    */
   aviso?: { n: number, cambio: CambioAgenda | null }
+  /** Días que se muestran (default: toda la semana) */
+  diasSemana?: DiaSemana[]
 }
 
 /**
  * Mes chico (lunes a sábado) para saltar a una fecha; marca lo que se ve en el calendario grande
  * y debajo de cada día, en azul, cuántas citas confirmadas tiene
  */
-export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0, cambio: null } }: MiniCalendarioProps) => {
+export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0, cambio: null }, diasSemana = DIAS_SEMANA }: MiniCalendarioProps) => {
   const { estados, obtenerConfirmadas } = useAgendaNutricionistaStore()
   // Mes que se muestra: sus flechas lo mueven sin tocar el calendario grande; si este cambia de fecha, lo sigue
   const [mes, setMes] = useState(fecha)
@@ -37,7 +39,7 @@ export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0,
   }
 
   // Confirmadas de los días que se ven en el mes chico (de su primer lunes a su último sábado)
-  const dias = diasDelMes(mes)
+  const dias = diasDelMes(mes, diasSemana)
   const desde = aFechaISO(dias[0])
   const hasta = aFechaISO(dias[dias.length - 1])
   const [citasConfirmadas, setCitasConfirmadas] = useState<CitaConfirmada[]>([])
@@ -80,7 +82,7 @@ export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0,
   }, {})
 
   // Semana o día que se ve en el calendario grande (en la vista mes no se marca nada)
-  const rango = rangoDeVista(vista, fecha)
+  const rango = rangoDeVista(vista, fecha, diasSemana)
   const enRango = (dia: Date) => vista !== 'mes' && aFechaISO(dia) >= rango.fecha_inicio && aFechaISO(dia) <= rango.fecha_fin
 
   return (
@@ -91,8 +93,8 @@ export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0,
         <span className="fw-bold text-capitalize">{format(mes, 'MMMM yyyy', { locale: es })}</span>
         <ButtonCR variant="link" className="p-0 text-reset" onClick={() => setMes(addMonths(mes, 1))} icon={<IconCR name="arrowRight" size={14} />} title="Mes siguiente" aria-label="Mes siguiente" />
       </div>
-      <div className="agenda__mini-grilla">
-        {diasDeLaSemana(mes).map((dia) => (
+      <div className="agenda__mini-grilla" style={{ gridTemplateColumns: `repeat(${diasSemana.length}, 1fr)` }}>
+        {diasDeLaSemana(mes, diasSemana).map((dia) => (
           <span key={dia.toISOString()} className="agenda__mini-cabecera text-uppercase">
             {format(dia, 'EEEEE', { locale: es })}
           </span>

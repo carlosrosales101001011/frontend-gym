@@ -33,7 +33,9 @@ export const VerticalLayout = ({misSecciones, seccionEnMantenimiento}:Props) => 
         )}
         <div className={`principal-view ${isOpenSideBar.isOpen ? 'shift' : ''}`}>
             <Topbar onOpenSideBar={onOpenSideBar} isOpenSideBar={isOpenSideBar.isOpen}/>
+            <div className="principal-view__contenido">
                 {(seccionEnMantenimiento) ? <SeccionMantenimiento nombre={seccionEnMantenimiento} /> : <Outlet/>}
+            </div>
         </div>
     </div>
   )

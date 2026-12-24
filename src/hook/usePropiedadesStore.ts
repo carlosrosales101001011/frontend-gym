@@ -99,6 +99,8 @@ const TERMINOLOGIAS = {
   alergiasIntoleranciasPaciente: ['perfil-paciente', 'tipos-antecedentes', 'alergias_intolerancias'],
   // Card Objetivo principal del perfil del paciente (back/sql/seed-perfil-paciente-objetivos.sql)
   objetivosPrincipales: ['perfil-paciente', 'tipos-objetivos', 'objetivos_principales'],
+  // Tipos del módulo Recordatorios (recordatorio.id_tipo)
+  tiposRecordatorio: ['recordatorio', 'recordatorio', 'tipo'],
   
 } as const;
 

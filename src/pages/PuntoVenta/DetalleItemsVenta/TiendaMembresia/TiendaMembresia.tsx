@@ -135,23 +135,12 @@ export const TiendaMembresia = ({ onAgregar }: TiendaMembresiaProps = {}) => {
             />
           </Col>
           <Col md={4}>
-            <div className="input-textfield">
-              <div>
-                <div className="bg-actual">
-                  <div className="textfield-filled">
-                    <div
-                      className="textfield-input input-mode-actual text-capitalize"
-                      style={{ paddingTop: "5px", paddingBottom: "5px" }}
-                    >
-                      {fechaFinTexto}
-                    </div>
-                    <label
-                      className="textfield-label"
-                      style={{ top: "-10px", fontSize: "12px", padding: "0 4px", backgroundColor: "inherit" }}
-                    >
-                      Fecha de fin
-                    </label>
-                  </div>
+            {/* Solo lectura, con el mismo aspecto que un InputCR (label arriba del campo) */}
+            <div className="input-textfield m-2">
+              <span className="textfield-label-arriba">Fecha de fin</span>
+              <div className="textfield-filled">
+                <div className="textfield-input input-mode-actual text-capitalize">
+                  {fechaFinTexto}
                 </div>
               </div>
               <span className="text-danger fw-bold px-2 m-0" style={{ fontSize: "11px" }} />

@@ -41,39 +41,33 @@ const LeftSidebar: React.FC<Props> = ({ items }) => {
     }, {});
   }, [items]);
   return (
-    <aside className="w-100 h-100">
+    <aside className="sidebar__contenido">
       {/* Con el sidebar abierto el logo va aquí; cerrado, en el topbar */}
       <div className="sidebar__logo">
         <LogoEmpresa alto={40} />
       </div>
-      {Object.entries(groupedItems).map(([subSeccion, sections]) => {
-        return (
-          <div key={subSeccion}>
-            {/* HEADER */}
-            <div
-              className="menu-link cursor-default flex justify-between items-center cursor text-uppercase mt-4 text-white"
-              style={{fontSize: '13px'}}
-            >
-                {subSeccion}
-            </div>
-
-            {/* ITEMS */}
-            <div className="d-flex flex-column">
-              {sections.map(item => (
-                  <Link
-                    key={`${item.id_modulouser}-${item.id_seccion}-${item.seccion.id}`}
-                    to={rutaSeccion(item)}
-                    reloadDocument={rutaSeccion(item)===urlPath ? false : true}
-                    className={`text-white fw-bold sidebar-link ${rutaSeccion(item)===urlPath ? 'sidebar-link-focus' : ''} `}
-                    style={{textDecoration: 'none'}}
-                  >
-                    {capitalizar(item.seccion.label)}
-                  </Link>
-              ))}
-            </div>
+      <nav className="sidebar__menu" aria-label="Secciones del módulo">
+        {Object.entries(groupedItems).map(([subSeccion, sections]) => (
+          <div key={subSeccion} className="sidebar__grupo">
+            <div className="sidebar__titulo">{subSeccion}</div>
+            {sections.map(item => {
+              const ruta = rutaSeccion(item);
+              const activa = ruta === urlPath;
+              return (
+                <Link
+                  key={`${item.id_modulouser}-${item.id_seccion}-${item.seccion.id}`}
+                  to={ruta}
+                  reloadDocument={!activa}
+                  className={`sidebar-link ${activa ? 'sidebar-link-focus' : ''}`}
+                  aria-current={activa ? 'page' : undefined}
+                >
+                  {capitalizar(item.seccion.label)}
+                </Link>
+              );
+            })}
           </div>
-        );
-      })}
+        ))}
+      </nav>
     </aside>
   );
 };

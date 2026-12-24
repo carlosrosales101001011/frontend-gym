@@ -5,10 +5,12 @@ import { es } from 'date-fns/locale'
 import {
   ALTO_SLOT,
   aMinutos,
+  DIAS_SEMANA,
   diasDeLaSemana,
   eventosDelDia,
   HORA_INICIO_AGENDA,
   slotsDelDia,
+  type DiaSemana,
 } from '../helpers/agendaHelpers'
 import type { EventoAgendaProps } from '../store/agendaNutricionistaSlice'
 import { EventoChip } from './EventoChip'
@@ -31,10 +33,12 @@ type VistaSemanaProps = {
   onVerDia: (dia: Date) => void
   /** Cita con borde brillante (coincidencia actual del buscador) */
   idResaltado?: number
+  /** Días que se muestran (default: toda la semana) */
+  diasSemana?: DiaSemana[]
 }
 
-export const VistaSemana = ({ fecha, eventos, cargando = false, minutosxcli, onSeleccionarSlot, onSeleccionarEvento, onVerDia, idResaltado }: VistaSemanaProps) => {
-  const dias = diasDeLaSemana(fecha)
+export const VistaSemana = ({ fecha, eventos, cargando = false, minutosxcli, onSeleccionarSlot, onSeleccionarEvento, onVerDia, idResaltado, diasSemana = DIAS_SEMANA }: VistaSemanaProps) => {
+  const dias = diasDeLaSemana(fecha, diasSemana)
   const slots = slotsDelDia(minutosxcli)
 
   // Flechas de la columna de horas: desplazan 1 hora el contenedor con scroll (el padre de la grilla)
@@ -63,12 +67,14 @@ export const VistaSemana = ({ fecha, eventos, cargando = false, minutosxcli, onS
   const estiloEvento = (evento: EventoAgendaProps) => {
     const pxPorMinuto = ALTO_SLOT / minutosxcli
     const top = (aMinutos(evento.hora_inicio) - HORA_INICIO_AGENDA * 60) * pxPorMinuto
-    const alto = (aMinutos(evento.hora_fin) - aMinutos(evento.hora_inicio)) * pxPorMinuto
+    // Sin duración (ej. un recordatorio): alto de dos slots, para que entren sus dos líneas
+    const duracion = aMinutos(evento.hora_fin) - aMinutos(evento.hora_inicio)
+    const alto = duracion > 0 ? duracion * pxPorMinuto : 2 * ALTO_SLOT
     return { top: top + 1, height: alto - 2 }
   }
 
   return (
-    <div className="agenda__semana" ref={raiz}>
+    <div className="agenda__semana" ref={raiz} style={{ gridTemplateColumns: `56px repeat(${dias.length}, minmax(0, 1fr))` }}>
       {/* Esquina de la columna de horas (al lado del lunes): ▲ y ▼ juntas, fijas arriba */}
       <div className="agenda__semana-cabecera agenda__semana-cabecera--flecha">
         <button {...propsFlecha(-1)}>▲</button>

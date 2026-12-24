@@ -4,6 +4,7 @@ import {
   endOfMonth,
   endOfWeek,
   format,
+  getDay,
   isSunday,
   startOfMonth,
   startOfWeek,
@@ -80,8 +81,15 @@ export const DURACION_CITA_DEFAULT = DURACIONES_CITA[0].value
 
 /** La semana empieza el lunes */
 const OPCIONES_SEMANA = { weekStartsOn: 1 as const }
-/** La agenda no atiende domingos: se muestra de lunes a sábado */
-const DIAS_VISIBLES = 6
+
+export type DiaSemana = 'LU' | 'MA' | 'MI' | 'JU' | 'VI' | 'SA' | 'DO'
+/** Días que muestra un calendario por defecto: toda la semana */
+export const DIAS_SEMANA: DiaSemana[] = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA', 'DO']
+/** La agenda de nutrición no atiende domingos: se muestra de lunes a sábado */
+export const DIAS_AGENDA: DiaSemana[] = DIAS_SEMANA.filter((dia) => dia !== 'DO')
+/** Número de cada día en date-fns (getDay: domingo = 0) */
+const NUMERO_DIA: Record<DiaSemana, number> = { DO: 0, LU: 1, MA: 2, MI: 3, JU: 4, VI: 5, SA: 6 }
+const esDiaVisible = (fecha: Date, dias: DiaSemana[]) => dias.some((dia) => NUMERO_DIA[dia] === getDay(fecha))
 
 /** Si la fecha cae domingo, el siguiente día de atención en esa dirección (1 = lunes, -1 = sábado) */
 export const saltarDomingo = (fecha: Date, direccion: 1 | -1 = 1) => isSunday(fecha) ? addDays(fecha, direccion) : fecha
@@ -136,25 +144,26 @@ export const eventosDelDia = (eventos: EventoAgendaProps[], dia: Date) => {
     .sort((a, b) => aMinutos(a.hora_inicio) - aMinutos(b.hora_inicio))
 }
 
-/** Días que muestra la vista mes: semanas completas de lunes a sábado (sin domingos) */
-export const diasDelMes = (fecha: Date) => eachDayOfInterval({
+/** Días que muestra la vista mes: semanas completas (de lunes), solo con los días de `dias` */
+export const diasDelMes = (fecha: Date, dias: DiaSemana[] = DIAS_SEMANA) => eachDayOfInterval({
   start: startOfWeek(startOfMonth(fecha), OPCIONES_SEMANA),
   end: endOfWeek(endOfMonth(fecha), OPCIONES_SEMANA),
-}).filter((dia) => !isSunday(dia))
+}).filter((dia) => esDiaVisible(dia, dias))
 
-export const diasDeLaSemana = (fecha: Date) => {
+/** Días de la semana de `fecha` (desde el lunes), solo los de `dias` */
+export const diasDeLaSemana = (fecha: Date, dias: DiaSemana[] = DIAS_SEMANA) => {
   const inicio = startOfWeek(fecha, OPCIONES_SEMANA)
-  return Array.from({ length: DIAS_VISIBLES }, (_, i) => addDays(inicio, i))
+  return Array.from({ length: 7 }, (_, i) => addDays(inicio, i)).filter((dia) => esDiaVisible(dia, dias))
 }
 
 /** Rango de fechas (yyyy-MM-dd) cuyas citas se piden al backend */
 export type RangoAgenda = { fecha_inicio: string, fecha_fin: string }
 
 /** Lo que se ve en cada vista: el mes (del 1 al último día), la semana (lunes a sábado) o el día */
-export const rangoDeVista = (vista: VistaCalendario, fecha: Date): RangoAgenda => {
+export const rangoDeVista = (vista: VistaCalendario, fecha: Date, diasSemana: DiaSemana[] = DIAS_SEMANA): RangoAgenda => {
   if (vista === 'mes') return { fecha_inicio: aFechaISO(startOfMonth(fecha)), fecha_fin: aFechaISO(endOfMonth(fecha)) }
   if (vista === 'semana') {
-    const dias = diasDeLaSemana(fecha)
+    const dias = diasDeLaSemana(fecha, diasSemana)
     return { fecha_inicio: aFechaISO(dias[0]), fecha_fin: aFechaISO(dias[dias.length - 1]) }
   }
   return { fecha_inicio: aFechaISO(fecha), fecha_fin: aFechaISO(fecha) }
@@ -162,11 +171,11 @@ export const rangoDeVista = (vista: VistaCalendario, fecha: Date): RangoAgenda =
 
 const capitalizar = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1)
 
-export const tituloVista = (vista: VistaCalendario, fecha: Date) => {
+export const tituloVista = (vista: VistaCalendario, fecha: Date, diasSemana: DiaSemana[] = DIAS_SEMANA) => {
   if (vista === 'mes') return capitalizar(format(fecha, "MMMM 'de' yyyy", { locale: es }))
   if (vista === 'dia') return capitalizar(format(fecha, "EEEE d 'de' MMMM 'de' yyyy", { locale: es }))
   // "Octubre 5 - 10"; si la semana cruza de mes: "Octubre 26 - Noviembre 1"
-  const dias = diasDeLaSemana(fecha)
+  const dias = diasDeLaSemana(fecha, diasSemana)
   const inicio = dias[0]
   const fin = dias[dias.length - 1]
   const mismoMes = inicio.getMonth() === fin.getMonth()

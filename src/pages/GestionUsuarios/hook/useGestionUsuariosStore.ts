@@ -149,7 +149,6 @@ export const useGestionUsuariosStore = () => {
 
       dispatch(onResetRegistro())
       await searcher()
-      await Swal.fire({ icon: 'success', title: 'Usuario registrado', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudo registrar el usuario', html: mensajeError(e) })
@@ -161,7 +160,6 @@ export const useGestionUsuariosStore = () => {
   const asignarPassword = async (idUsuario: number, password_nueva: string) => {
     try {
       await httpClient.patch(`/user/id/${idUsuario}/password`, { password_nueva })
-      await Swal.fire({ icon: 'success', title: 'Contraseña actualizada', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudo cambiar la contraseña', html: mensajeError(e) })
@@ -188,7 +186,6 @@ export const useGestionUsuariosStore = () => {
     try {
       await httpClient.delete(`/user/id/${idUsuario}`)
       await searcher()
-      await Swal.fire({ icon: 'success', title: 'Usuario eliminado', timer: 1500, showConfirmButton: false })
       return true
     } catch (e) {
       await Swal.fire({ icon: 'error', title: 'No se pudo eliminar el usuario', html: mensajeError(e) })

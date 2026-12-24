@@ -32,6 +32,7 @@ const GestionCompromisosPagos = lazy(() => import('@/pages/GestionCompromisosPag
 const GestionIngredientes = lazy(() => import('@/pages/GestionIngredientes'));
 const GestionRecetas = lazy(() => import('@/pages/GestionRecetas'));
 const GestionCuestionarios = lazy(() => import('@/pages/GestionCuestionarios'));
+const InformacionEmpresa = lazy(() => import('@/pages/InformacionEmpresa'));
 // TODO: PERFILES
 const Perfil = lazy(() => import('@/pages/perfil'));
 const PerfilClinico = lazy(() => import('@/pages/PerfilClinico'));
@@ -69,7 +70,14 @@ const ReporteClientesActivos = lazy(() => import('@/pages/ReporteClientesActivos
 const ReportePosiblesVentas = lazy(() => import('@/pages/ReportePosiblesVentas'));
 const GestionSeccionesParaUsuarios = lazy(() => import('@/pages/GestionSeccionesParaUsuarios'));
 const GestionTiposNotificaciones = lazy(() => import('@/pages/GestionTiposNotificaciones'));
+const ConfiguracionNotificaciones = lazy(() => import('@/pages/ConfiguracionNotificaciones'));
 const GestionAlergenos = lazy(() => import('@/pages/GestionAlergenos'));
+const ResumenRecordatorios = lazy(() => import('@/pages/Recordatorios/ResumenRecordatorios'));
+const MisRecordatorios = lazy(() => import('@/pages/Recordatorios/MisRecordatorios'));
+const HistorialRecordatorios = lazy(() => import('@/pages/Recordatorios/HistorialRecordatorios'));
+const ResumenTareas = lazy(() => import('@/pages/Tareas/ResumenTareas'));
+const MisTareas = lazy(() => import('@/pages/Tareas/MisTareas'));
+const HistorialTareas = lazy(() => import('@/pages/Tareas/HistorialTareas'));
 // const InformacionEmpresa = lazy(() => import('@/pages/InformacionEmpresa'));
 export const AppRoutes = () => {
   return (  
@@ -77,10 +85,20 @@ export const AppRoutes = () => {
       <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path=":url_modulo/*" element={<ProtectedRoutes/>}>
             {/* INVENTARIO */}
+            <Route path="config-empresa" element={<InformacionEmpresa/>} />
             <Route path="reporte-comparativa-ventas-mensuales" element={<ComparativaVentasMensuales/>}/>
             <Route path="ingredientes" element={<GestionIngredientes/>}/>
             <Route path="tipos-notificaciones" element={<GestionTiposNotificaciones/>}/>
+            <Route path="configuracion-notificaciones" element={<ConfiguracionNotificaciones/>}/>
             <Route path="alergenos-alimentarios" element={<GestionAlergenos/>}/>
+            {/* RECORDATORIOS */}
+            <Route path="resumen-recordatorios" element={<ResumenRecordatorios/>}/>
+            <Route path="mis-recordatorios" element={<MisRecordatorios/>}/>
+            <Route path="historial-recordatorios" element={<HistorialRecordatorios/>}/>
+            {/* TAREAS */}
+            <Route path="resumen-tareas" element={<ResumenTareas/>}/>
+            <Route path="mis-tareas" element={<MisTareas/>}/>
+            <Route path="historial-tareas" element={<HistorialTareas/>}/>
             <Route path="punto-venta" element={<PuntoVenta/>}/>
             <Route path="gestion-proveedores" element={<GestionProveedores/>}/>
             <Route path="gestion-productos" element={<GestionProductos/>}/>

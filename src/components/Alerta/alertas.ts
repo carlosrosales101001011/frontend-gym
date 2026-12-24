@@ -9,6 +9,19 @@ export type PositionAlerta =
 
 export const POSITION_DEFAULT: PositionAlerta = 'center'
 
+/** Clases de Bootstrap que ubican un elemento fijo en cada position (alertas y NotificationCR) */
+export const CLASES_POSITION: Record<PositionAlerta, string> = {
+  'top-left': 'top-0 start-0',
+  top: 'top-0 start-50 translate-middle-x',
+  'top-right': 'top-0 end-0',
+  left: 'top-50 start-0 translate-middle-y',
+  center: 'top-50 start-50 translate-middle',
+  right: 'top-50 end-0 translate-middle-y',
+  'bottom-left': 'bottom-0 start-0',
+  bottom: 'bottom-0 start-50 translate-middle-x',
+  'bottom-right': 'bottom-0 end-0',
+}
+
 export type AlertaProps = {
   variante: VarianteAlerta
   /** Texto a la derecha del ícono */

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { differenceInYears } from 'date-fns'
-import logo from '@/assets/img/logo-empresa.jpg'
+import logo from '@/assets/img/logo-empresa.png'
 import { formatDate } from '@/helpers/FormatDate'
 import { localDateStringToDate } from '@/helpers/getDate'
 import type { ColaboradorProps } from '@/pages/PerfilColaborador/store/perfilColaboradorSlice'

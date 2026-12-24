@@ -1,23 +1,12 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore, type CSSProperties } from 'react'
 import IconCR, { type IconName } from '@/components/Icons/IconCR'
-import { obtenerAlertas, POSITION_DEFAULT, quitarAlerta, suscribirAlertas, type AlertaProps, type PositionAlerta, type VarianteAlerta } from './alertas'
+import { CLASES_POSITION, obtenerAlertas, POSITION_DEFAULT, quitarAlerta, suscribirAlertas, type AlertaProps, type PositionAlerta, type VarianteAlerta } from './alertas'
 
-const ESTILO_VARIANTE: Record<VarianteAlerta, { fondo: string, icono: IconName }> = {
-  warning: { fondo: 'bg-warning', icono: 'warning' },
-  success: { fondo: 'bg-success', icono: 'check' },
-  error: { fondo: 'bg-danger', icono: 'times' },
-}
-
-const CLASES_POSITION: Record<PositionAlerta, string> = {
-  'top-left': 'top-0 start-0',
-  top: 'top-0 start-50 translate-middle-x',
-  'top-right': 'top-0 end-0',
-  left: 'top-50 start-0 translate-middle-y',
-  center: 'top-50 start-50 translate-middle',
-  right: 'top-50 end-0 translate-middle-y',
-  'bottom-left': 'bottom-0 start-0',
-  bottom: 'bottom-0 start-50 translate-middle-x',
-  'bottom-right': 'bottom-0 end-0',
+/** Color (variable rgb de Bootstrap), ícono y título de cada variante. Estilos en _AlertaCR.scss */
+const ESTILO_VARIANTE: Record<VarianteAlerta, { rgb: string, icono: IconName, titulo: string }> = {
+  warning: { rgb: 'var(--bs-warning-rgb)', icono: 'warning', titulo: 'Atención' },
+  success: { rgb: 'var(--bs-success-rgb)', icono: 'check', titulo: '¡Listo!' },
+  error: { rgb: 'var(--bs-danger-rgb)', icono: 'times', titulo: 'Algo salió mal' },
 }
 
 type AlertaCRProps = AlertaProps & {
@@ -26,9 +15,7 @@ type AlertaCRProps = AlertaProps & {
 }
 
 /** Oscurece la pantalla mientras hay alertas: tampoco deja hacer click detrás */
-const OverlayAlertas = () => (
-  <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1999, backgroundColor: 'rgba(0, 0, 0, 0.5)' }} />
-)
+const OverlayAlertas = () => <div className="alerta-cr-overlay" />
 
 /** Lugar de la pantalla donde se apilan las alertas, encima de los modales */
 const ZonaAlertas = ({ position, children }: { position: PositionAlerta, children: React.ReactNode }) => (
@@ -37,9 +24,12 @@ const ZonaAlertas = ({ position, children }: { position: PositionAlerta, childre
   </div>
 )
 
-/** Ícono a la izquierda y concepto a la derecha, del color de la variante. Se cierra sola (por defecto a los 3 segundos) */
+/**
+ * Tarjeta del tema, centrada: ícono en círculo del color de la variante arriba, título y concepto debajo, ✕ en la esquina
+ * y una barra abajo que muestra el tiempo que le queda. Se cierra sola (por defecto a los 3 segundos)
+ */
 const TarjetaAlerta = ({ variante, concepto, tiempoEnPantalla = 3, onClose }: AlertaCRProps) => {
-  const { fondo, icono } = ESTILO_VARIANTE[variante]
+  const { rgb, icono, titulo } = ESTILO_VARIANTE[variante]
 
   useEffect(() => {
     const espera = setTimeout(() => onClose?.(), tiempoEnPantalla * 1000)
@@ -47,9 +37,20 @@ const TarjetaAlerta = ({ variante, concepto, tiempoEnPantalla = 3, onClose }: Al
   }, [tiempoEnPantalla])
 
   return (
-    <div role="alert" className={`${fondo} rounded shadow d-flex align-items-center gap-4 px-5 py-4 fw-bold`} style={{ minWidth: 'min(480px, calc(100vw - 2rem))', maxWidth: 'calc(100vw - 2rem)' }}>
-      <IconCR name={icono} size={44} className="flex-shrink-0" />
-      <span style={{ fontSize: 20 }}>{concepto}</span>
+    <div role="alert" className="alerta-cr" style={{ '--alerta-rgb': rgb, '--alerta-duracion': `${tiempoEnPantalla}s` } as CSSProperties}>
+      <span className="alerta-cr__icono">
+        <IconCR name={icono} size={28} className="" />
+      </span>
+      <div className="alerta-cr__texto">
+        <p className="alerta-cr__titulo">{titulo}</p>
+        <p className="alerta-cr__concepto">{concepto}</p>
+      </div>
+      {onClose && (
+        <button type="button" className="alerta-cr__cerrar" aria-label="Cerrar" onClick={onClose}>
+          <IconCR name="times" size={14} />
+        </button>
+      )}
+      <span className="alerta-cr__tiempo" aria-hidden="true" />
     </div>
   )
 }
