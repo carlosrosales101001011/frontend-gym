@@ -1,3 +1,4 @@
+import type { IconName } from '@/components/Icons/IconCR'
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { EstadoEvento } from '../helpers/agendaHelpers';
 
@@ -16,6 +17,12 @@ export type EventoAgendaProps = {
   label_nutricionista?: string,
   /** Color propio del evento (ej. recordatorios); si no viene, el de su estado */
   color?: string,
+  /** Tipo que va entre la hora y el nombre (ej. el tipo de un recordatorio): con él, el chip va en tres líneas */
+  etiqueta?: string,
+  /** Ícono delante del nombre (ej. el del tipo de recordatorio) */
+  icono?: IconName,
+  /** Ruta a la que lleva el nombre en la vista día (ej. el perfil de quien cumple años): azul y subrayado */
+  enlace?: string | null,
 };
 export type AgendaNutricionistaState={
     /** Citas del rango que se ve en el calendario */

@@ -19,6 +19,10 @@ export type RecordatorioProps = {
   activo: boolean,
   /** yyyy-MM-ddTHH:mm: desde cuándo está pausado; null si está activo */
   fecha_pausa: string | null,
+  /** Avisa estos días antes de cada fecha de la repetición (ej. 1 = la víspera de cada cumpleaños) */
+  diasAntes?: number,
+  /** Ruta del perfil de la persona (cumpleaños): el título se muestra como enlace; sin acceso a su perfil, null */
+  enlace?: string | null,
 }
 
 /** Una vez que el recordatorio avisó (sección "Historial") */
@@ -62,13 +66,22 @@ const UNIDAD = { diaria: 'day', semanal: 'week', mensual: 'month', anual: 'year'
  * Fechas en que avisa entre "desde" y "hasta" (incluidas). Un pausado no avisa desde su fecha_pausa.
  * Los que se repiten se calculan desde la primera fecha para no correrse (ej. mensual del 31).
  */
+/**
+ * Aviso número i (0 = el primero). Los días antes se restan después de repetir: así un cumpleaños del 29 feb
+ * (que dayjs pasa al 28 en años no bisiestos) avisa la víspera el 27, y no el 28
+ */
+const avisoN = (r: RecordatorioProps, i: number): Dayjs => {
+  const fecha = r.repeticion === 'una_vez' ? dayjs(r.fecha) : dayjs(r.fecha).add(i, UNIDAD[r.repeticion])
+  return r.diasAntes ? fecha.subtract(r.diasAntes, 'day') : fecha
+}
+
 const avisosEntre = (r: RecordatorioProps, desde: Dayjs, hasta: Dayjs): Dayjs[] => {
-  const inicio = dayjs(r.fecha)
+  const inicio = avisoN(r, 0)
   const fin = !r.activo && r.fecha_pausa && dayjs(r.fecha_pausa).isBefore(hasta) ? dayjs(r.fecha_pausa) : hasta
   if (r.repeticion === 'una_vez') return inicio.isBefore(desde) || inicio.isAfter(fin) ? [] : [inicio]
   const avisos: Dayjs[] = []
   for (let i = 0; ; i++) {
-    const fecha = inicio.add(i, UNIDAD[r.repeticion])
+    const fecha = avisoN(r, i)
     if (fecha.isAfter(fin)) return avisos
     if (!fecha.isBefore(desde)) avisos.push(fecha)
   }
@@ -78,11 +91,11 @@ const avisosEntre = (r: RecordatorioProps, desde: Dayjs, hasta: Dayjs): Dayjs[] 
 export const proximoAviso = (r: RecordatorioProps): string | null => {
   if (!r.activo) return null
   const ahora = dayjs()
-  const inicio = dayjs(r.fecha)
-  if (inicio.isAfter(ahora)) return r.fecha
+  const inicio = avisoN(r, 0)
+  if (inicio.isAfter(ahora)) return inicio.format(FORMATO)
   if (r.repeticion === 'una_vez') return null
   for (let i = 1; ; i++) {
-    const fecha = inicio.add(i, UNIDAD[r.repeticion])
+    const fecha = avisoN(r, i)
     if (fecha.isAfter(ahora)) return fecha.format(FORMATO)
   }
 }

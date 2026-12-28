@@ -22,13 +22,22 @@ type MiniCalendarioProps = {
   aviso?: { n: number, cambio: CambioAgenda | null }
   /** Días que se muestran (default: toda la semana) */
   diasSemana?: DiaSemana[]
+  /**
+   * Conteo propio por día para los días que se ven (desde/hasta yyyy-MM-dd → { yyyy-MM-dd: cantidad }), ej. los avisos
+   * de los recordatorios. Con él no se piden las citas confirmadas
+   */
+  contar?: (desde: string, hasta: string) => Record<string, number>
+  /** Texto del conteo en el title del día (default: "cita(s) confirmada(s)") */
+  textoConteo?: (cantidad: number) => string
 }
+
+const textoConfirmadas = (cantidad: number) => cantidad === 1 ? 'cita confirmada' : 'citas confirmadas'
 
 /**
  * Mes chico (lunes a sábado) para saltar a una fecha; marca lo que se ve en el calendario grande
  * y debajo de cada día, en azul, cuántas citas confirmadas tiene
  */
-export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0, cambio: null }, diasSemana = DIAS_SEMANA }: MiniCalendarioProps) => {
+export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0, cambio: null }, diasSemana = DIAS_SEMANA, contar, textoConteo = textoConfirmadas }: MiniCalendarioProps) => {
   const { estados, obtenerConfirmadas } = useAgendaNutricionistaStore()
   // Mes que se muestra: sus flechas lo mueven sin tocar el calendario grande; si este cambia de fecha, lo sigue
   const [mes, setMes] = useState(fecha)
@@ -59,8 +68,8 @@ export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0,
   }
 
   useEffect(() => {
-    // Sin estados no se sabe cuál es Confirmado
-    if (!estados.length) return
+    // Con conteo propio no hay citas que pedir; sin estados no se sabe cuál es Confirmado
+    if (contar || !estados.length) return
     const ctrl = new AbortController()
     const avisoNuevo = aviso.n !== ultimoAviso.current
     ultimoAviso.current = aviso.n
@@ -75,8 +84,8 @@ export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desde, hasta, estados, aviso.n])
 
-  /** Confirmadas por día: yyyy-MM-dd → cantidad */
-  const confirmadas = citasConfirmadas.reduce<Record<string, number>>((conteo, { fecha: dia }) => {
+  /** Confirmadas (o el conteo propio) por día: yyyy-MM-dd → cantidad */
+  const confirmadas = contar ? contar(desde, hasta) : citasConfirmadas.reduce<Record<string, number>>((conteo, { fecha: dia }) => {
     conteo[dia] = (conteo[dia] ?? 0) + 1
     return conteo
   }, {})
@@ -112,10 +121,10 @@ export const MiniCalendario = ({ fecha, vista, onSeleccionarDia, aviso = { n: 0,
                 'agenda__mini-dia--seleccionado': vista !== 'mes' && isSameDay(dia, fecha),
               })}
               onClick={() => onSeleccionarDia(dia)}
-              title={`${format(dia, "EEEE d 'de' MMMM", { locale: es })}${cantidad ? ` · ${cantidad} ${cantidad === 1 ? 'cita confirmada' : 'citas confirmadas'}` : ''}`}
+              title={`${format(dia, "EEEE d 'de' MMMM", { locale: es })}${cantidad ? ` · ${cantidad} ${textoConteo(cantidad)}` : ''}`}
             >
               {format(dia, 'd')}
-              {/* Citas confirmadas del día, dentro del rectángulo (vacío si no tiene; el alto no cambia) */}
+              {/* Citas confirmadas (o el conteo propio) del día, dentro del rectángulo (vacío si no tiene; el alto no cambia) */}
               <span className="agenda__mini-confirmadas text-azul-url">{cantidad || ''}</span>
             </button>
           )

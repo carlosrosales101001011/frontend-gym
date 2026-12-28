@@ -8,7 +8,8 @@ import { BadgeCR } from '@/components/Badge/BadgeCR'
 import IconCR from '@/components/Icons/IconCR'
 import { PageBreadCumb } from '@/components/PageBreadCumb/PageBreadCumb'
 import { resumenDe, type AvisoRecordatorioProps, type ProximoAvisoProps, type RecordatorioProps } from './logicaRecordatorios'
-import { LABEL_REPETICION, faltaPara, fechaHora, hora, tituloDiaAviso } from './recordatorioUi'
+import { LABEL_REPETICION, faltaPara, fechaHora, hora, iconoRecordatorio, tituloDiaAviso } from './recordatorioUi'
+import { TituloRecordatorio } from './TituloRecordatorio'
 import { useRecordatoriosStore } from './useRecordatoriosStore'
 import { useCargarRecordatorios } from './hook/useRecordatorios'
 import { LoadingOverlay } from '@/components/Loading/LoadingOverlay'
@@ -33,7 +34,11 @@ const CardSeccion = ({ titulo, accion, children }: { titulo: string, accion?: Re
 /** Categoría y cada cuánto se repite, como badges */
 const BadgesRecordatorio = ({ recordatorio }: { recordatorio: RecordatorioProps }) => (
   <span className="d-inline-flex flex-wrap gap-1">
-    <BadgeCR label={recordatorio.categoria} pastel="secondary" />
+    <BadgeCR
+      label={recordatorio.categoria}
+      pastel="secondary"
+      icon={iconoRecordatorio(recordatorio) === 'cumpleanos' ? <IconCR name="cumpleanos" size={11} /> : undefined}
+    />
     <BadgeCR label={LABEL_REPETICION[recordatorio.repeticion]} pastel="primary" />
   </span>
 )
@@ -44,13 +49,13 @@ const ProximoAviso = ({ proximo }: { proximo: ProximoAvisoProps | null }) => (
     <Card1.Body className="p-4 d-flex flex-wrap align-items-center gap-3">
       <span className="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
         style={{ width: 52, height: 52, background: `${COLOR_FUTURO}1f` }}>
-        <IconCR name="notificaciones" size={24} />
+        <IconCR name={proximo ? iconoRecordatorio(proximo.recordatorio) : 'notificaciones'} size={24} />
       </span>
       {proximo ? (
         <>
           <div className="min-w-0 flex-grow-1">
             <div className="small text-muted text-uppercase fw-semibold">Próximo aviso</div>
-            <div className="fs-5 fw-semibold">{proximo.recordatorio.titulo}</div>
+            <div className="fs-5 fw-semibold"><TituloRecordatorio recordatorio={proximo.recordatorio} /></div>
             {proximo.recordatorio.nota && <div className="text-muted">{proximo.recordatorio.nota}</div>}
             <div className="mt-1"><BadgesRecordatorio recordatorio={proximo.recordatorio} /></div>
           </div>
@@ -91,7 +96,7 @@ const LineaHoy = ({ avisos }: { avisos: AvisoRecordatorioProps[] }) => {
                 {i < avisos.length - 1 && <span className="flex-grow-1" style={{ width: 2, background: 'var(--cr-border, #dee2e6)' }} />}
               </div>
               <div className="min-w-0 pb-3">
-                <div className={`fw-semibold ${paso ? 'text-decoration-line-through' : ''}`}>{aviso.recordatorio.titulo}</div>
+                <div className={`fw-semibold ${paso ? 'text-decoration-line-through' : ''}`}><TituloRecordatorio recordatorio={aviso.recordatorio} /></div>
                 <div className="small text-muted">{paso ? 'Ya te avisó' : faltaPara(aviso.fecha)} · {LABEL_REPETICION[aviso.recordatorio.repeticion]}</div>
               </div>
             </div>
@@ -129,7 +134,7 @@ const ProximosPorDia = ({ proximos }: { proximos: ProximoAvisoProps[] }) => {
             <div key={recordatorio.id} className="d-flex align-items-start gap-3 border-bottom py-2">
               <span className="fw-semibold flex-shrink-0" style={{ width: 48, color: COLOR_FUTURO }}>{hora(fecha)}</span>
               <div className="min-w-0 flex-grow-1">
-                <div className="fw-semibold">{recordatorio.titulo}</div>
+                <div className="fw-semibold"><TituloRecordatorio recordatorio={recordatorio} /></div>
                 {recordatorio.nota && <div className="small text-muted">{recordatorio.nota}</div>}
               </div>
               <BadgesRecordatorio recordatorio={recordatorio} />
@@ -199,7 +204,7 @@ const ResumenRecordatorios = () => {
               <div key={r.id} className="d-flex align-items-start gap-3 border-bottom py-2">
                 <IconCR name="lock" size={16} />
                 <div className="min-w-0 flex-grow-1">
-                  <div className="fw-semibold">{r.titulo}</div>
+                  <div className="fw-semibold"><TituloRecordatorio recordatorio={r} /></div>
                   <div className="small text-muted">{r.fecha_pausa ? `Pausado desde el ${fechaHora(r.fecha_pausa)}` : 'Pausado'}</div>
                 </div>
                 <BadgesRecordatorio recordatorio={r} />

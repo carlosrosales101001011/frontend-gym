@@ -1,4 +1,5 @@
 import classNames from 'classnames'
+import { Link } from 'react-router-dom'
 import IconCR from '@/components/Icons/IconCR'
 import { SkeletonEventosCalendario } from '@/components/Calendario/SkeletonEventosCalendario'
 import { useAppSelector } from '@/stores/Store'
@@ -52,7 +53,15 @@ export const VistaDia = ({ fecha, eventos, cargando = false, onSeleccionarEvento
               </div>
             ) : (
               <div className="flex-grow-1">
-                <div className="fw-bold">{evento.label_cliente}</div>
+                {/* Con etiqueta (ej. recordatorio): el tipo arriba y el ícono delante del nombre */}
+                {evento.etiqueta && <div className="small text-muted">{evento.etiqueta}</div>}
+                <div className="fw-bold d-flex align-items-center gap-2">
+                  {evento.icono && <IconCR name={evento.icono} size={16} />}
+                  {evento.enlace ? (
+                    // stopPropagation: no dispara el click del evento
+                    <Link to={evento.enlace} className="text-azul-url text-decoration-underline" onClick={(e) => e.stopPropagation()}>{evento.label_cliente}</Link>
+                  ) : evento.label_cliente}
+                </div>
                 {evento.label_nutricionista && <div className="small">Nutricionista: {evento.label_nutricionista}</div>}
               </div>
             )}

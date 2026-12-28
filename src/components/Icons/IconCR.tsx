@@ -1,4 +1,4 @@
-import { FaUser, FaHome, FaCog, FaCheck, FaTimes, FaQuestion, FaLock, FaExclamationTriangle } from "react-icons/fa";
+import { FaUser, FaHome, FaCog, FaCheck, FaTimes, FaQuestion, FaLock, FaExclamationTriangle, FaBirthdayCake } from "react-icons/fa";
 import { MdDashboard, MdKeyboardArrowLeft, MdKeyboardArrowRight, MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight, MdOutlineImageNotSupported } from "react-icons/md";
 import type { IconType } from 'react-icons';
 import { LuArrowDown, LuArrowUp, LuArrowUpDown } from "react-icons/lu";
@@ -119,7 +119,8 @@ export type IconName =
   | 'regalo'
   | 'globoExclamacion'
   | 'ubicacion'
-  | 'tienda';
+  | 'tienda'
+  | 'cumpleanos';
 
 const icons: Record<IconName, IconType> = {
   user: FaUser,
@@ -206,6 +207,7 @@ const icons: Record<IconName, IconType> = {
   globoExclamacion: MdOutlineAnnouncement,
   ubicacion: MdOutlinePlace,
   tienda: MdOutlineStorefront,
+  cumpleanos: FaBirthdayCake,
 };
 
 /** Nombres de todos los íconos disponibles (ej. para elegir uno en un select) */

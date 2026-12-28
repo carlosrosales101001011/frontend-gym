@@ -1,10 +1,16 @@
 import dayjs from 'dayjs'
 import 'dayjs/locale/es'
-import type { RepeticionRecordatorio } from './logicaRecordatorios'
+import type { IconName } from '@/components/Icons/IconCR'
+import type { RecordatorioProps, RepeticionRecordatorio } from './logicaRecordatorios'
+import { CATEGORIAS_CUMPLEANOS } from './hook/useRecordatorios'
 
 export const LABEL_REPETICION: Record<RepeticionRecordatorio, string> = {
   una_vez: 'Una vez', diaria: 'Todos los días', semanal: 'Cada semana', mensual: 'Cada mes', anual: 'Cada año',
 }
+
+/** Ícono de un recordatorio: torta para los cumpleaños, campana para el resto */
+export const iconoRecordatorio = (r: RecordatorioProps): IconName =>
+  Object.values(CATEGORIAS_CUMPLEANOS).some(({ dia, vispera }) => r.categoria === dia || r.categoria === vispera) ? 'cumpleanos' : 'notificaciones'
 
 /** "2026-12-21T10:00" → "21 dic 2026, 10:00" */
 export const fechaHora = (fecha: string) => dayjs(fecha).locale('es').format('DD MMM YYYY, HH:mm')

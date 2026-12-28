@@ -1,8 +1,10 @@
 import ModalCR from '@/components/Modal/ModalCR'
 import { BadgeCR } from '@/components/Badge/BadgeCR'
-import { PersonaConAvatar } from '@/components/Avatar/PersonaConAvatar'
+import IconCR from '@/components/Icons/IconCR'
 import { agruparPorDia } from '@/components/TopBar/agruparPorDia'
 import { formatDate } from '@/helpers/FormatDate'
+import { getInitials } from '@/helpers/strings'
+import { colorPorTexto } from '@/helpers/colorPorTexto'
 import { FAKE_ANUNCIOS } from './fakeAnuncios'
 
 /** Módulo "Anuncios": los anuncios de la empresa agrupados por día, del más reciente al más antiguo. Solo lectura (datos de ejemplo) */
@@ -22,26 +24,45 @@ export const ModalAnuncios = ({ onHide }: { onHide: () => void }) => {
         <div className="scroll-mode-actual overflow-x-hidden pe-1" style={{ maxHeight: '70vh' }}>
           {FAKE_ANUNCIOS.length === 0 && <p className="text-center text-muted my-4">No hay anuncios por ahora.</p>}
           {grupos.map(({ dia, items }) => (
-            <section key={dia} className="mb-3">
-              <div className="small fw-semibold text-uppercase text-muted mb-2">{dia}</div>
-              {items.map(({ id, titulo, contenido, autor, area, fecha, importante }) => (
-                <article
-                  key={id}
-                  className="card-mode-actual rounded p-3 mb-2"
-                  // Los importantes llevan una franja roja a la izquierda (sombra interior: card-mode-actual fija el borde con !important)
-                  style={importante ? { boxShadow: 'inset 4px 0 0 var(--bs-danger)' } : undefined}
-                >
-                  <div className="d-flex align-items-start justify-content-between gap-2">
-                    <h3 className="fs-6 fw-semibold mb-1">{titulo}</h3>
-                    {importante && <BadgeCR label="Importante" pastel="danger" textoFuerte className="flex-shrink-0" />}
-                  </div>
-                  <p className="mb-2" style={{ whiteSpace: 'pre-wrap' }}>{contenido}</p>
-                  <div className="d-flex flex-wrap align-items-center gap-2 small text-muted">
-                    <PersonaConAvatar nombre={<span className="fw-semibold">{autor}</span>} tamano={24} />
-                    <span>· {area} · {formatDate(new Date(fecha), 'hh:mm', 'hh:mmam')}</span>
-                  </div>
-                </article>
-              ))}
+            <section key={dia} className="mb-4">
+              {/* Día con una línea que separa los grupos */}
+              <div className="d-flex align-items-center gap-2 mb-2">
+                <span className="small fw-semibold text-uppercase text-muted flex-shrink-0" style={{ letterSpacing: '.04em' }}>{dia}</span>
+                <span className="flex-grow-1 border-top opacity-50" />
+              </div>
+              {items.map(({ id, titulo, contenido, autor, area, fecha, importante }) => {
+                // El área le da color al avatar y a su etiqueta: cada área se reconoce de un vistazo
+                const acento = colorPorTexto(area)
+                return (
+                  <article
+                    key={id}
+                    className="card-mode-actual rounded-3 p-3 mb-2"
+                    // Importantes: franja roja a la izquierda y un tinte rojo suave (sombra interior: card-mode-actual fija el borde con !important)
+                    style={importante ? { boxShadow: 'inset 4px 0 0 var(--bs-danger)', backgroundImage: 'linear-gradient(rgba(var(--bs-danger-rgb), .025), rgba(var(--bs-danger-rgb), .025))' } : undefined}
+                  >
+                    {/* Quién lo publica, desde qué área y a qué hora */}
+                    <header className="d-flex align-items-center gap-2 mb-2">
+                      <span
+                        className="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold flex-shrink-0"
+                        style={{ width: 36, height: 36, fontSize: 13, backgroundColor: acento.bg, color: acento.fg }}
+                        aria-hidden
+                      >
+                        {getInitials(autor)}
+                      </span>
+                      <div className="flex-grow-1" style={{ minWidth: 0, lineHeight: 1.3 }}>
+                        <div className="fw-semibold text-truncate" style={{ fontSize: 13 }}>{autor}</div>
+                        <div className="d-flex align-items-center gap-1 text-muted" style={{ fontSize: 12 }}>
+                          <span className="rounded-pill px-2 fw-semibold" style={{ fontSize: 11, backgroundColor: acento.bg, color: acento.fg }}>{area}</span>
+                          <span>· {formatDate(new Date(fecha), 'hh:mm', 'hh:mmam')}</span>
+                        </div>
+                      </div>
+                      {importante && <BadgeCR label="Importante" icon={<span className="d-inline-flex" style={{ '--cr-color': 'var(--bs-danger)' } as React.CSSProperties}><IconCR name="warning" size={12} className="" /></span>} pastel="danger" textoFuerte className="flex-shrink-0" />}
+                    </header>
+                    <h3 className="fw-bold mb-1" style={{ fontSize: 15 }}>{titulo}</h3>
+                    <p className="mb-0 opacity-75" style={{ fontSize: 13, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{contenido}</p>
+                  </article>
+                )
+              })}
             </section>
           ))}
         </div>

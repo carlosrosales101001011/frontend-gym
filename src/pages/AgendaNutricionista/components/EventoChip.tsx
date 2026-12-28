@@ -21,6 +21,34 @@ export const EventoChip = ({ evento, onClick, style, dosLineas = false, resaltad
   const estado = obtenerEstado(estados, evento.id_estado)
   const esSuperUsuario = useAppSelector((state) => state.SESION.usuario?.is_super_user)
   const bloqueado = esEventoBloqueado(estados, evento, esSuperUsuario)
+  // Con etiqueta (ej. recordatorio): en semana (dosLineas) hora, tipo y [ícono] nombre, uno debajo del otro;
+  // en mes solo [ícono] tipo, en una línea (el resto se ve en el title y al abrir el día)
+  if (evento.etiqueta) return (
+    <button
+      type="button"
+      className={classNames('agenda__evento', { 'agenda__evento--dos-lineas': dosLineas, 'agenda__evento--resaltado': resaltado })}
+      style={{ backgroundColor: evento.color ?? estado.color, ...style }}
+      title={`${evento.hora_inicio} · ${evento.etiqueta} · ${evento.label_cliente ?? ''}`}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick(evento)
+      }}
+    >
+      {dosLineas ? <>
+        <span className="agenda__evento-horario fw-bold">{evento.hora_inicio}</span>
+        <span className="agenda__evento-horario opacity-75">{evento.etiqueta}</span>
+        <span className="agenda__evento-nombre d-flex align-items-center gap-1">
+          {evento.icono && <IconCR name={evento.icono} size={10} className="flex-shrink-0" />}
+          <span className="text-truncate">{evento.label_cliente}</span>
+        </span>
+      </> : (
+        <span className="d-flex align-items-center gap-1">
+          {evento.icono && <IconCR name={evento.icono} size={10} className="flex-shrink-0" />}
+          <span className="text-truncate">{evento.etiqueta}</span>
+        </span>
+      )}
+    </button>
+  )
   return (
     <button
       type="button"
