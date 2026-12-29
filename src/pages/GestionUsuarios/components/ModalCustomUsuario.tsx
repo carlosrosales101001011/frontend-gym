@@ -5,7 +5,6 @@ import { Stepper2 } from "@/components/Stepper/Stepper2";
 import { useGestionUsuariosStore } from "../hook/useGestionUsuariosStore";
 import { StepInformacion } from "../layouts/StepInformacion";
 import { StepModulos } from "../layouts/StepModulos";
-import { StepModulosPersonales } from "../layouts/StepModulosPersonales";
 
 type ModalCustomUsuarioProps = {
     show: boolean;
@@ -18,7 +17,6 @@ type ModalCustomUsuarioProps = {
 const STEPS = [
   { title: "Información", description: "Datos principales" },
   { title: "Módulos", description: "Secciones a las que accede" },
-  { title: "Módulos personales", description: "Módulos propios del usuario" },
 ];
 
 /** Alta / edición de usuario en 3 pasos: pasos a la izquierda y el paso actual a la derecha */
@@ -43,12 +41,12 @@ export const ModalCustomUsuario = ({show, onHide, id}:ModalCustomUsuarioProps) =
             <Stepper2 sinClickear steps={STEPS} orientation="vertical" currentStep={step} onChangeStep={setStep}/>
           </Col>
           <Col lg={9}>
-            {step===0 && <StepModulosPersonales setStep={setStep} onGuardado={onCerrar}/>}
-            {step===1 && <StepInformacion setStep={setStep}/>}
-            {step===2 && <StepModulos setStep={setStep}/>}
+            {step===0 && <StepInformacion setStep={setStep}/>}
+            {step===1 && <StepModulos setStep={setStep} onGuardado={onCerrar}/>}
           </Col>
         </Row>
       </ModalCR.Body>
     </ModalCR>
   )
 }
+// <StepModulosPersonales setStep={setStep} onGuardado={onCerrar}/>
