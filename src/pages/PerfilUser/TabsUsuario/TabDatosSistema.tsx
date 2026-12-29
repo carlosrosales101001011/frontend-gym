@@ -4,15 +4,22 @@ import { InputCR } from '@/components/TextFields/InputCR'
 import { InputSelectCR } from '@/components/TextFields/InputSelectCR'
 import { ButtonCR } from '@/components/Button/ButtonCR'
 import { useTerminologiaPersona } from '@/hook/usePropiedadesStore'
+import { useAppSelector } from '@/stores/Store'
 import { usePerfilUsuarioContexto } from '../hook/perfilUsuarioContexto'
 import { usePerfilUsuario, type CambiosSistema, type OpcionColaborador } from '../hook/usePerfilUsuario'
 
 /** Opción "sin colaborador" del select Empleado */
 const SIN_EMPLEADO: OpcionColaborador = { value: 0, label: '— Sin colaborador —' }
 
+/** Estado del usuario (users.id_estado): 1 activo, 0 inactivo */
+const OPCIONES_ESTADO = [
+  { value: 1, label: 'Activo' },
+  { value: 0, label: 'Inactivo' },
+]
+
 /**
- * Datos de sistema del usuario: usuario (login), super usuario, rol y empleado (colaborador vinculado).
- * Edita quien lo registró o un super usuario; "super usuario" solo lo cambia un super usuario.
+ * Datos de sistema del usuario: usuario (login), super usuario, rol, empleado (colaborador vinculado) y estado.
+ * Edita quien lo registró o un super usuario; "super usuario" solo lo cambia un super usuario; el estado propio no se cambia.
  */
 export const TabDatosSistema = () => {
   const { perfil, recargar } = usePerfilUsuarioContexto()
@@ -27,6 +34,8 @@ export const TabDatosSistema = () => {
   const [superUsuario, setSuperUsuario] = useState(usuario.is_super_user)
   const [idRol, setIdRol] = useState(usuario.id_rol ?? 0)
   const [idEmpl, setIdEmpl] = useState(usuario.id_empl ?? 0)
+  const [idEstado, setIdEstado] = useState(usuario.id_estado)
+  const esPropio = useAppSelector((state) => state.SESION.usuario?.id) === usuario.id
 
   useEffect(() => {
     cargarRoles()
@@ -39,6 +48,7 @@ export const TabDatosSistema = () => {
     ...(superUsuario !== usuario.is_super_user ? { is_super_user: superUsuario } : {}),
     ...(idRol && idRol !== usuario.id_rol ? { id_rol: idRol } : {}),
     ...(idEmpl !== (usuario.id_empl ?? 0) ? { id_empl: idEmpl } : {}),
+    ...(idEstado !== usuario.id_estado ? { id_estado: idEstado } : {}),
   }
   const hayCambios = Object.keys(cambios).length > 0
 
@@ -96,6 +106,18 @@ export const TabDatosSistema = () => {
             />
             {idEmpl > 0 && (
               <div className="small opacity-75 mt-1">Nombres, apellidos y correos del usuario se toman del colaborador.</div>
+            )}
+          </Col>
+          <Col lg={6}>
+            <InputSelectCR
+              label="Estado"
+              options={OPCIONES_ESTADO}
+              defaultValue={String(idEstado)}
+              disabled={esPropio}
+              onChange={(e) => setIdEstado(Number(e.target.value))}
+            />
+            {puedeEditar && esPropio && (
+              <div className="small opacity-75 mt-1">No puedes cambiar tu propio estado.</div>
             )}
           </Col>
         </Row>

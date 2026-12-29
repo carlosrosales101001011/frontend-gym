@@ -60,10 +60,14 @@ function HttpClient() {
 		mensajePendiente = undefined;
 		// Token vencido o inválido: se cierra la sesión y se va al login (salvo en el propio login,
 		// donde un 401 solo significa credenciales incorrectas)
-		if (error.response?.status === 401 && !error.config?.url?.includes('/user/login')) {
+		const esLogin = !!error.config?.url?.includes('/user/login');
+		if (error.response?.status === 401 && !esLogin) {
 			localStorage.removeItem(STORAGE_KEY);
 			if (!window.location.pathname.startsWith('/login')) window.location.replace('/login');
 		}
+		// En el login se muestra el motivo del back ("Credenciales no válidas", usuario inactivo)
+		const mensajeBack = (error.response?.data as { message?: string })?.message;
+		if (esLogin && typeof mensajeBack === 'string' && mensajeBack) return Promise.reject(mensajeBack);
 		return Promise.reject(
 			Object.keys(ErrorCodeMessages).includes(`${error.status}`)
 				? ErrorCodeMessages[error.status??0]

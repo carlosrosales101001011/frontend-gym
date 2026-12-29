@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { AvatarFoto } from '@/components/Avatar/AvatarFoto'
 import { ajusteAvatarUltimo } from '@/components/Avatar/encuadreFoto'
 import { ModalCustomAvatar } from '@/components/ModalCustomAvatar/ModalCustomAvatar'
@@ -8,15 +9,25 @@ import { getBlobUrl } from '@/helpers/blobUrl'
 import { useFotoPerfil } from '@/pages/perfil/hook/useFotoPerfil'
 import { usePerfilUsuarioContexto } from './hook/perfilUsuarioContexto'
 import { ID_TIPO_COLABORADOR } from './hook/usePerfilUsuario'
+import { ButtonCR } from '@/components/Button/ButtonCR'
+import IconCR from '@/components/Icons/IconCR'
+import { useAppSelector } from '@/stores/Store'
+import { useGestionUsuariosStore } from '@/pages/GestionUsuarios/hook/useGestionUsuariosStore'
 
 /**
  * Tarjeta del perfil del usuario: foto, nombre, email y teléfono de su colaborador (si no tiene, los del usuario),
  * además de @usuario, rol y si es super usuario. La foto solo la cambia quien puede editar.
+ * Quien puede editar también puede eliminar al usuario (no a sí mismo); al eliminarlo vuelve a la gestión de usuarios.
  */
 export const CardInfo = () => {
   const { perfil, cargando, recargar, enModal } = usePerfilUsuarioContexto()
   const { subiendo, subirFoto, eliminarFoto } = useFotoPerfil(ID_TIPO_COLABORADOR)
   const [showModalAvatar, setShowModalAvatar] = useState(false)
+  const { eliminarUsuario } = useGestionUsuariosStore()
+  const idSesion = useAppSelector((state) => state.SESION.usuario?.id)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [eliminando, setEliminando] = useState(false)
 
   const usuario = perfil?.usuario
   const colaborador = perfil?.colaborador
@@ -31,6 +42,17 @@ export const CardInfo = () => {
     if (!ok) return
     await recargar()
     setShowModalAvatar(false)
+  }
+
+  const puedeEliminar = !enModal && !!usuario && !!perfil?.puedeEditar && usuario.id !== idSesion
+
+  /** Pide confirmación, elimina y vuelve al listado del mismo módulo */
+  const eliminar = async () => {
+    if (!usuario) return
+    setEliminando(true)
+    const eliminado = await eliminarUsuario(usuario.id, nombreCompleto || usuario.usuario || 'este usuario')
+    setEliminando(false)
+    if (eliminado) navigate(`/${location.pathname.split('/')[1]}/gestion-usuario`)
   }
 
   return (
@@ -75,6 +97,20 @@ export const CardInfo = () => {
               </div>
             </div>
           </div>
+          {puedeEliminar && (
+            // order-last: los hijos de la tarjeta se ordenan con order (_perfilLayout.scss)
+            <div className='order-last mt-auto pt-3'>
+              <ButtonCR
+                label={eliminando ? 'Eliminando...' : 'Eliminar usuario'}
+                variant='outline-danger'
+                className='w-100 m-0'
+                icon={<IconCR name='delete' size={14} className='' />}
+                style={{ '--cr-color': 'currentColor' } as React.CSSProperties}
+                onClick={eliminar}
+                disabled={eliminando}
+              />
+            </div>
+          )}
           {colaborador && (
             <ModalCustomAvatar
               show={showModalAvatar}
